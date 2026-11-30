@@ -60,6 +60,13 @@ describe('typing', () => {
     expect(seen).toEqual([1, 'late']);
   });
 
+  it('accepts context-agnostic plugins in a typed kernel', () => {
+    const generic: Plugin = { name: 'generic', version: '1.0.0', install: () => {} };
+    const typed: Plugin<{ db: string }> = generic;
+    const registry: Array<Plugin<{ db: string }>> = [generic];
+    expect([typed, ...registry]).toHaveLength(2);
+  });
+
   it('narrows plugins to a context type', () => {
     const value: unknown = { name: 'p', version: '1.0.0', install: vi.fn() };
     if (isPlugin<{ db: string }>(value)) {

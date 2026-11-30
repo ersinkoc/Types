@@ -33,6 +33,8 @@ import type { MaybePromise, Unsubscribe } from './utils.js';
  * };
  * ```
  */
+// Hooks use method syntax so a context-agnostic `Plugin` (TContext = unknown)
+// can be registered with a kernel that declares a specific context type.
 export interface Plugin<TContext = unknown> {
   /** Unique plugin identifier (kebab-case) */
   readonly name: string;
@@ -44,16 +46,16 @@ export interface Plugin<TContext = unknown> {
   readonly dependencies?: readonly string[];
 
   /** Called when plugin is registered with the kernel */
-  install: (kernel: Kernel<TContext>) => void;
+  install(kernel: Kernel<TContext>): void;
 
   /** Called after ALL plugins are installed */
-  onInit?: (context: TContext) => MaybePromise<void>;
+  onInit?(context: TContext): MaybePromise<void>;
 
   /** Called when plugin is unregistered */
-  onDestroy?: () => MaybePromise<void>;
+  onDestroy?(): MaybePromise<void>;
 
   /** Called when an error occurs in this plugin */
-  onError?: (error: Error) => void;
+  onError?(error: Error): void;
 }
 
 /**
