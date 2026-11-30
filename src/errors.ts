@@ -1,6 +1,5 @@
 /**
  * @oxog/types - Standardized error classes
- * @version 1.0.3
  * @author Ersin Koç
  */
 
@@ -54,16 +53,19 @@ export class OxogError extends Error {
    * @param message - Human-readable error message
    * @param code - Error code for programmatic handling
    * @param context - Additional context about the error
+   * @param options - Standard error options, e.g. `{ cause }`
    */
   constructor(
     message: string,
     public readonly code: string,
-    public readonly context?: Record<string, unknown>
+    public readonly context?: Record<string, unknown>,
+    options?: { cause?: unknown }
   ) {
-    super(message);
+    super(message, options);
     this.name = 'OxogError';
     Object.setPrototypeOf(this, new.target.prototype);
-    Error.captureStackTrace(this, new.target);
+    // V8-only API; other runtimes (some browsers) do not provide it.
+    Error.captureStackTrace?.(this, new.target);
   }
 }
 
@@ -89,15 +91,17 @@ export class ValidationError extends OxogError {
    *
    * @param message - Human-readable error message
    * @param context - Additional context about the validation failure
+   * @param options - Standard error options, e.g. `{ cause }`
    */
   constructor(
     message: string,
-    public override readonly context?: Record<string, unknown>
+    public override readonly context?: Record<string, unknown>,
+    options?: { cause?: unknown }
   ) {
-    super(message, ErrorCodes.VALIDATION_ERROR, context);
+    super(message, ErrorCodes.VALIDATION_ERROR, context, options);
     this.name = 'ValidationError';
     Object.setPrototypeOf(this, new.target.prototype);
-    Error.captureStackTrace(this, new.target);
+    Error.captureStackTrace?.(this, new.target);
   }
 }
 
@@ -126,15 +130,17 @@ export class PluginError extends OxogError {
    * @param message - Human-readable error message
    * @param pluginName - Name of the plugin that caused the error
    * @param context - Additional context about the plugin error
+   * @param options - Standard error options, e.g. `{ cause }`
    */
   constructor(
     message: string,
     public readonly pluginName: string,
-    context?: Record<string, unknown>
+    context?: Record<string, unknown>,
+    options?: { cause?: unknown }
   ) {
-    super(message, ErrorCodes.PLUGIN_ERROR, { pluginName, ...context });
+    super(message, ErrorCodes.PLUGIN_ERROR, { pluginName, ...context }, options);
     this.name = 'PluginError';
     Object.setPrototypeOf(this, new.target.prototype);
-    Error.captureStackTrace(this, new.target);
+    Error.captureStackTrace?.(this, new.target);
   }
 }

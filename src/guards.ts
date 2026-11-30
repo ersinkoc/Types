@@ -1,6 +1,5 @@
 /**
  * @oxog/types - Type guard functions
- * @version 1.0.3
  * @author Ersin Koç
  */
 
@@ -22,7 +21,7 @@ import { OxogError, ValidationError, PluginError } from './errors.js';
  * }
  * ```
  */
-export function isPlugin(value: unknown): value is Plugin<unknown> {
+export function isPlugin<TContext = unknown>(value: unknown): value is Plugin<TContext> {
   return (
     value !== null &&
     typeof value === 'object' &&

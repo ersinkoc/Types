@@ -5,7 +5,28 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [1.0.3] - 2026-01-25
+## [1.1.0] - 2026-11-30
+
+First npm release since 1.0.2; includes the unreleased 1.0.3 changes below.
+
+### Added
+- Error classes accept standard error options: `new OxogError(message, code, context, { cause })` (also `ValidationError` and `PluginError`).
+- `Err(...).unwrap()` sets the original error as `cause`.
+- `isPlugin<TContext>()` narrows to `Plugin<TContext>`.
+- `EventHandler` and `TypedEventEmitter` accept any object type, so plain `interface` event maps work without an index signature.
+- `./package.json` export.
+
+### Fixed
+- CommonJS consumers resolved ESM type declarations (`require` now points at `index.d.cts`), which broke type checking under `moduleResolution: node16/nodenext`.
+- Constructing errors threw on runtimes without the V8-only `Error.captureStackTrace`.
+- `OXOG_VERSION` is checked against `package.json` in tests.
+- Linting was broken (missing `typescript-eslint`, invalid rule) and tests were never type-checked; both now run in CI on Node 18–24.
+
+### Changed
+- `npm test` runs once instead of watching; `prepublishOnly` runs lint, type checks, coverage, build and an installed-package check.
+- Publishing uses npm trusted publishing (OIDC) from GitHub Actions.
+
+## [1.0.3] - 2026-01-25 (not published)
 
 ### Added
 - `flatMap` method to `Result` type for chaining operations that return `Result` (like Rust's `and_then`)

@@ -1,6 +1,5 @@
 /**
  * @oxog/types - Shared TypeScript types for the @oxog ecosystem
- * @version 1.0.3
  * @author Ersin Koç
  *
  * This is the foundational package for the @oxog ecosystem, providing

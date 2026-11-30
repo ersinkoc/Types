@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { Result, Ok, Err, ResultUtils } from '../../src/result.js';
-import { isOk, isErr, isResult } from '../../src/guards.js';
+import { isOk, isErr } from '../../src/guards.js';
 
 describe('Ok', () => {
   it('should create Ok instance with value', () => {
@@ -71,7 +71,7 @@ describe('Ok', () => {
   describe('mapErr', () => {
     it('should not transform error (no-op)', () => {
       const ok = Ok(42);
-      const result = ok.mapErr((e) => 'new error');
+      const result = ok.mapErr((_e) => 'new error');
 
       expect(result).toBe(ok);
       expect(isOk(result)).toBe(true);
@@ -289,10 +289,11 @@ describe('isOk', () => {
   });
 
   it('should return false for non-Result', () => {
-    expect(isOk(null)).toBe(false);
-    expect(isOk(undefined)).toBe(false);
-    expect(isOk({})).toBe(false);
-    expect(isOk({ ok: true })).toBe(false);
+    // Runtime robustness for untyped callers
+    expect(isOk(null as never)).toBe(false);
+    expect(isOk(undefined as never)).toBe(false);
+    expect(isOk({} as never)).toBe(false);
+    expect(isOk({ ok: true } as never)).toBe(false);
   });
 });
 
@@ -308,10 +309,11 @@ describe('isErr', () => {
   });
 
   it('should return false for non-Result', () => {
-    expect(isErr(null)).toBe(false);
-    expect(isErr(undefined)).toBe(false);
-    expect(isErr({})).toBe(false);
-    expect(isErr({ ok: false })).toBe(false);
+    // Runtime robustness for untyped callers
+    expect(isErr(null as never)).toBe(false);
+    expect(isErr(undefined as never)).toBe(false);
+    expect(isErr({} as never)).toBe(false);
+    expect(isErr({ ok: false } as never)).toBe(false);
   });
 });
 
@@ -437,7 +439,7 @@ describe('ResultUtils', () => {
 
       expect(isErr(result)).toBe(true);
       expect(result.error).toBeInstanceOf(Error);
-      expect(result.error.message).toBe('string error');
+      expect(result.error!.message).toBe('string error');
     });
   });
 
@@ -456,7 +458,7 @@ describe('ResultUtils', () => {
 
       expect(isErr(result)).toBe(true);
       expect(result.error).toBeInstanceOf(Error);
-      expect(result.error.message).toBe('failed');
+      expect(result.error!.message).toBe('failed');
     });
 
     it('should wrap non-Error rejections in Error', async () => {
@@ -464,7 +466,7 @@ describe('ResultUtils', () => {
 
       expect(isErr(result)).toBe(true);
       expect(result.error).toBeInstanceOf(Error);
-      expect(result.error.message).toBe('string error');
+      expect(result.error!.message).toBe('string error');
     });
   });
 

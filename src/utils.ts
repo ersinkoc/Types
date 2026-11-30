@@ -1,6 +1,5 @@
 /**
  * @oxog/types - Common TypeScript utility types
- * @version 1.0.3
  * @author Ersin Koç
  */
 
@@ -11,6 +10,7 @@ declare const __brand: unique symbol;
  * Built-in types that should not be recursed into.
  */
 export type Builtin =
+  // eslint-disable-next-line @typescript-eslint/no-unsafe-function-type -- any callable must stop recursion
   | Function
   | Date
   | Error
@@ -161,6 +161,7 @@ export type MaybePromise<T> = T | Promise<T>;
  *
  * Represents any callable function with any arguments and return type.
  */
+// eslint-disable-next-line @typescript-eslint/no-explicit-any -- `unknown` parameters would reject most functions
 export type AnyFunction = (...args: any[]) => any;
 
 /**
@@ -175,6 +176,7 @@ export type AnyFunction = (...args: any[]) => any;
  * };
  * ```
  */
+// eslint-disable-next-line @typescript-eslint/no-explicit-any -- must accept functions with any parameters
 export type AsyncFunction<T = unknown> = (...args: any[]) => Promise<T>;
 
 /**
@@ -189,6 +191,7 @@ export type AsyncFunction<T = unknown> = (...args: any[]) => Promise<T>;
  * };
  * ```
  */
+// eslint-disable-next-line @typescript-eslint/no-explicit-any -- must accept functions with any parameters
 export type SyncFunction<T = unknown> = (...args: any[]) => T;
 
 /**

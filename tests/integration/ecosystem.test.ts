@@ -1,16 +1,16 @@
 import { describe, it, expect } from 'vitest';
-import type { Plugin, Kernel, EventMap, EventHandler, TypedEventEmitter } from '../../src/plugin.js';
+import type { Plugin, Kernel } from '../../src/plugin.js';
+import type { EventMap, EventHandler } from '../../src/events.js';
 import type { Result } from '../../src/result.js';
-import type { OxogError } from '../../src/errors.js';
 import { Ok, Err } from '../../src/result.js';
 import { OxogError as OxogErrorClass, ValidationError, PluginError } from '../../src/errors.js';
 import { isPlugin, isKernel, isOk, isErr, isOxogError, isValidationError } from '../../src/guards.js';
-import type { Branded } from '../../src/utils.js';
+import type { Branded, DeepPartial, MaybePromise } from '../../src/utils.js';
 
 // Mock Kernel implementation for testing
 class MockKernel implements Kernel {
   private plugins: Map<string, Plugin> = new Map();
-  private eventHandlers: Map<string, Set<Function>> = new Map();
+  private eventHandlers: Map<string, Set<(payload: unknown) => void>> = new Map();
   private contextValue: unknown;
 
   constructor(context?: unknown) {
@@ -224,10 +224,11 @@ describe('Result Type with Real-World Scenarios', () => {
 
     const result = parseNumber('5')
       .map((n) => n * 2)
-      .map((n) => n + 1);
+      .map((n) => n + 1)
+      .flatMap(square);
 
     if (isOk(result)) {
-      expect(result.value).toBe(11);
+      expect(result.value).toBe(121);
     }
   });
 
@@ -408,7 +409,7 @@ describe('Utility Types Integration', () => {
     expect(partialConfig.api?.url).toBe('https://api.example.com');
   });
 
-  it('should work with MaybePromise', () => {
+  it('should work with MaybePromise', async () => {
     function getData(): MaybePromise<string> {
       return 'sync data';
     }
@@ -419,8 +420,6 @@ describe('Utility Types Integration', () => {
 
     expect(getData()).toBe('sync data');
 
-    getAsyncData().then((data) => {
-      expect(data).toBe('async data');
-    });
+    await expect(getAsyncData()).resolves.toBe('async data');
   });
 });

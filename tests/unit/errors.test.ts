@@ -82,7 +82,7 @@ describe('OxogError', () => {
   });
 
   it('should serialize to string', () => {
-    const error = new OxogError('Test message', ErrorCodes.TEST);
+    const error = new OxogError('Test message', 'TEST');
 
     expect(error.toString()).toBe('OxogError: Test message');
   });
@@ -198,7 +198,7 @@ describe('Error Hierarchy', () => {
       throw error;
     } catch (e) {
       expect(e instanceof OxogError).toBe(true);
-      expect(e.code).toBe(ErrorCodes.VALIDATION_ERROR);
+      expect((e as OxogError).code).toBe(ErrorCodes.VALIDATION_ERROR);
     }
   });
 
@@ -209,7 +209,7 @@ describe('Error Hierarchy', () => {
       throw error;
     } catch (e) {
       expect(e instanceof OxogError).toBe(true);
-      expect(e.code).toBe(ErrorCodes.PLUGIN_ERROR);
+      expect((e as OxogError).code).toBe(ErrorCodes.PLUGIN_ERROR);
     }
   });
 

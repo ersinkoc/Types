@@ -2,6 +2,7 @@ import { describe, it, expect } from 'vitest';
 import { isPlugin, isKernel, isOxogError, isValidationError, isPluginError, isResult, isOk, isErr } from '../../src/guards.js';
 import { OxogError, ValidationError, PluginError, ErrorCodes } from '../../src/errors.js';
 import { Ok, Err } from '../../src/result.js';
+import type { Result } from '../../src/result.js';
 
 describe('isPlugin', () => {
   it('should return true for valid plugin', () => {
@@ -73,7 +74,7 @@ describe('isPlugin', () => {
 describe('isKernel', () => {
   it('should return true for valid kernel', () => {
     const kernel = {
-      use: (plugin) => kernel,
+      use: (_plugin: unknown) => kernel,
       unregister: () => true,
       getPlugin: () => undefined,
       listPlugins: () => [],
@@ -111,7 +112,7 @@ describe('isKernel', () => {
     }
 
     const kernel = {
-      use: (plugin) => kernel,
+      use: (_plugin: unknown) => kernel,
       unregister: () => true,
       getPlugin: () => undefined,
       listPlugins: () => [],
@@ -275,11 +276,11 @@ describe('isOk', () => {
   });
 
   it('should return false for null', () => {
-    expect(isOk(null)).toBe(false);
+    expect(isOk(null as never)).toBe(false);
   });
 
   it('should return false for object without ok property', () => {
-    expect(isOk({})).toBe(false);
+    expect(isOk({} as never)).toBe(false);
   });
 
   it('should return false for Err result', () => {
@@ -308,11 +309,11 @@ describe('isErr', () => {
   });
 
   it('should return false for null', () => {
-    expect(isErr(null)).toBe(false);
+    expect(isErr(null as never)).toBe(false);
   });
 
   it('should return false for object without ok property', () => {
-    expect(isErr({})).toBe(false);
+    expect(isErr({} as never)).toBe(false);
   });
 
   it('should return false for Ok result', () => {

@@ -13,6 +13,8 @@ export default defineConfig({
         'examples/',
         'tests/',
         'website/',
+        'scripts/',
+        'docs/',
         '**/*.d.ts',
         '**/*.config.*',
         'src/events.ts',
@@ -21,13 +23,11 @@ export default defineConfig({
         'src/utils.ts',
       ],
       thresholds: {
-        global: {
-          branches: 100,
-          functions: 100,
-          lines: 100,
-          statements: 100
-        }
-      }
+        branches: 100,
+        functions: 100,
+        lines: 100,
+        statements: 100,
+      },
     },
     testTimeout: 10000,
     hookTimeout: 10000

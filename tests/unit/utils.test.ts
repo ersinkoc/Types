@@ -54,10 +54,12 @@ describe('Branded Types', () => {
     type OrderId = Branded<string, 'OrderId'>;
 
     const userId: UserId = 'user_123' as UserId;
-    const orderId: OrderId = 'order_456' as OrderId;
+    // @ts-expect-error - an OrderId is not a UserId
+    const mixed: UserId = 'order_456' as OrderId;
+    // @ts-expect-error - a plain string is not a UserId
+    const plain: UserId = 'user_789';
 
-    // TypeScript should catch this at compile time
-    // expect(userId).toBe(orderId); // This would be a type error
+    expect([userId, mixed, plain]).toEqual(['user_123', 'order_456', 'user_789']);
   });
 });
 
@@ -312,8 +314,9 @@ describe('JSON Types', () => {
           },
         },
       };
-      expect(value.user.name).toBe('John');
-      expect(value.user.address.city).toBe('NYC');
+      const user = value.user as JsonObject;
+      expect(user.name).toBe('John');
+      expect((user.address as JsonObject).city).toBe('NYC');
     });
   });
 
@@ -491,6 +494,7 @@ describe('ValueOf', () => {
   it('should extract value types from object', () => {
     const colors = { red: '#ff0000', green: '#00ff00', blue: '#0000ff' } as const;
     type ColorValue = ValueOf<typeof colors>;
+    expect(Object.values(colors)).toContain('#ff0000');
 
     const color: ColorValue = '#ff0000';
     expect(color).toBe('#ff0000');
@@ -768,6 +772,7 @@ describe('ArrayElement', () => {
   it('should extract union type from tuple', () => {
     const tuple = ['a', 1, true] as const;
     type TupleElement = ArrayElement<typeof tuple>;
+    expect(tuple).toHaveLength(3);
 
     const value1: TupleElement = 'a';
     const value2: TupleElement = 1;

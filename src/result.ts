@@ -1,6 +1,5 @@
 /**
  * @oxog/types - Result type for functional error handling
- * @version 1.0.3
  * @author Ersin Koç
  */
 
@@ -227,7 +226,7 @@ class ErrImpl<E> implements Err<E> {
   }
 
   unwrap(): never {
-    throw new Error(`[OxogTypes] Cannot unwrap Err: ${safeStringify(this.error)}`);
+    throw new Error(`[OxogTypes] Cannot unwrap Err: ${safeStringify(this.error)}`, { cause: this.error });
   }
 
   unwrapOr<T>(defaultValue: T): T {

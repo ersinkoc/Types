@@ -1,6 +1,5 @@
 /**
  * @oxog/types - Event system types
- * @version 1.0.3
  * @author Ersin Koç
  */
 
@@ -9,8 +8,10 @@ import type { Unsubscribe } from './utils.js';
 /**
  * Base event map interface.
  *
- * Defines the structure for event payloads. Extend this interface
- * to define custom events for your application.
+ * Defines the structure for event payloads. `EventHandler` and
+ * `TypedEventEmitter` accept any object type, so a plain interface works
+ * without extending this one; extend it only when you want arbitrary
+ * string events to be allowed.
  *
  * @example
  * ```typescript
@@ -42,7 +43,7 @@ export interface EventMap {
  * ```
  */
 export type EventHandler<
-  TEvents extends EventMap,
+  TEvents extends object,
   K extends keyof TEvents
 > = (payload: TEvents[K]) => void;
 
@@ -77,7 +78,7 @@ export type EventHandler<
  * }
  * ```
  */
-export interface TypedEventEmitter<TEvents extends EventMap> {
+export interface TypedEventEmitter<TEvents extends object = EventMap> {
   /** Subscribe to an event */
   on<K extends keyof TEvents>(event: K, handler: EventHandler<TEvents, K>): Unsubscribe;
 

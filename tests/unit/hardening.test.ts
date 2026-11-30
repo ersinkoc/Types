@@ -1,0 +1,79 @@
+import { describe, it, expect, vi } from 'vitest';
+import { readFileSync } from 'node:fs';
+import { OxogError, ValidationError, PluginError, ErrorCodes } from '../../src/errors.js';
+import { Err } from '../../src/result.js';
+import { isPlugin } from '../../src/guards.js';
+import { OXOG_VERSION } from '../../src/constants.js';
+import type { EventHandler, TypedEventEmitter } from '../../src/events.js';
+import type { Plugin } from '../../src/plugin.js';
+
+describe('error cause', () => {
+  it('passes the cause through every error class', () => {
+    const cause = new Error('root');
+    expect(new OxogError('a', ErrorCodes.UNKNOWN, undefined, { cause }).cause).toBe(cause);
+    expect(new ValidationError('b', { field: 'x' }, { cause }).cause).toBe(cause);
+    const pluginError = new PluginError('c', 'p', { extra: 1 }, { cause });
+    expect(pluginError.cause).toBe(cause);
+    expect(pluginError.context).toEqual({ pluginName: 'p', extra: 1 });
+  });
+
+  it('keeps the error as the cause when unwrapping an Err', () => {
+    const original = new Error('boom');
+    try {
+      Err(original).unwrap();
+      expect.unreachable();
+    } catch (error) {
+      expect((error as Error).cause).toBe(original);
+    }
+  });
+});
+
+describe('runtimes without Error.captureStackTrace', () => {
+  it('still constructs errors', () => {
+    const descriptor = Object.getOwnPropertyDescriptor(Error, 'captureStackTrace');
+    Object.defineProperty(Error, 'captureStackTrace', { value: undefined, configurable: true, writable: true });
+    try {
+      expect(() => new PluginError('x', 'p')).not.toThrow();
+      expect(new ValidationError('y').name).toBe('ValidationError');
+    } finally {
+      if (descriptor) Object.defineProperty(Error, 'captureStackTrace', descriptor);
+    }
+  });
+});
+
+describe('typing', () => {
+  it('accepts plain interfaces as event maps', () => {
+    interface AppEvents {
+      ready: { at: number };
+      stop: undefined;
+    }
+    const seen: number[] = [];
+    const handler: EventHandler<AppEvents, 'ready'> = payload => seen.push(payload.at);
+    const emitter: Pick<TypedEventEmitter<AppEvents>, 'emit'> = {
+      emit: (event, payload) => {
+        if (event === 'ready') handler(payload as AppEvents['ready']);
+      },
+    };
+    emitter.emit('ready', { at: 1 });
+    // @ts-expect-error - payload must match the event
+    emitter.emit('ready', { at: 'late' });
+    expect(seen).toEqual([1, 'late']);
+  });
+
+  it('narrows plugins to a context type', () => {
+    const value: unknown = { name: 'p', version: '1.0.0', install: vi.fn() };
+    if (isPlugin<{ db: string }>(value)) {
+      const plugin: Plugin<{ db: string }> = value;
+      expect(plugin.name).toBe('p');
+    }
+  });
+});
+
+describe('OXOG_VERSION', () => {
+  it('matches package.json', () => {
+    const manifest = JSON.parse(readFileSync(new URL('../../package.json', import.meta.url), 'utf8')) as {
+      version: string;
+    };
+    expect(OXOG_VERSION).toBe(manifest.version);
+  });
+});

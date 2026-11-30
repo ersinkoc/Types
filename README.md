@@ -27,7 +27,7 @@ npm install @oxog/types
 ```
 
 ```typescript
-import { Plugin, Kernel, Result, Ok, Err, OxogError } from '@oxog/types';
+import { Ok, Err, isOk, OxogError, ErrorCodes, type Plugin, type Result } from '@oxog/types';
 
 // Example: Using Result type
 function divide(a: number, b: number): Result<number, string> {
