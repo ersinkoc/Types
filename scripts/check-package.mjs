@@ -11,9 +11,11 @@ const root = fileURLToPath(new URL('../', import.meta.url));
 const manifest = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'));
 const project = mkdtempSync(join(tmpdir(), 'oxog-package-'));
 const npm = process.platform === 'win32' ? 'npm.cmd' : 'npm';
-// npm exports the user's allow-scripts setting as an env var that project installs reject.
+// Drop npm settings inherited from the outer command: `allow-scripts` is rejected by
+// project installs, and `dry-run` (from `npm publish --dry-run`) would skip packing.
+const inherited = new Set(['npm_config_allow_scripts', 'npm_config_dry_run']);
 const env = Object.fromEntries(
-  Object.entries({ ...process.env, HUSKY: '0' }).filter(([name]) => name.toLowerCase() !== 'npm_config_allow_scripts')
+  Object.entries({ ...process.env, HUSKY: '0' }).filter(([name]) => !inherited.has(name.toLowerCase()))
 );
 const run = (command, args, cwd) => execFileSync(command, args, { cwd, stdio: 'inherit', env });
 
