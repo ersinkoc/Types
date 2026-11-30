@@ -10,7 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 - Build metadata files (`metafile-*.json`) are no longer shipped in the package.
 
-## [1.1.0] - 2026-11-30 (not published to npm)
+## [1.1.0] - 2026-11-30
 
 Includes the unreleased 1.0.3 changes below.
 
