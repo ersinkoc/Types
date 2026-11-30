@@ -50,7 +50,7 @@ export const OXOG_KERNEL = Symbol.for('@oxog/kernel');
  * console.log(`Using @oxog/types v${OXOG_VERSION}`);
  * ```
  */
-export const OXOG_VERSION = '1.1.0';
+export const OXOG_VERSION = '1.1.1';
 
 /**
  * Standard error codes for @oxog ecosystem.

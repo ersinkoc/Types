@@ -10,7 +10,6 @@ export default defineConfig({
   treeshake: true,
   minify: true,
   bundle: true,
-  metafile: true,
   target: 'es2022',
   platform: 'neutral',
   skipNodeModulesBundle: true,

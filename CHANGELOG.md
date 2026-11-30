@@ -5,9 +5,14 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [1.1.0] - 2026-11-30
+## [1.1.1] - 2026-11-30
 
-First npm release since 1.0.2; includes the unreleased 1.0.3 changes below.
+### Fixed
+- Build metadata files (`metafile-*.json`) are no longer shipped in the package.
+
+## [1.1.0] - 2026-11-30 (not published to npm)
+
+Includes the unreleased 1.0.3 changes below.
 
 ### Added
 - Error classes accept standard error options: `new OxogError(message, code, context, { cause })` (also `ValidationError` and `PluginError`).
