@@ -7,6 +7,8 @@ export default defineConfig({
     coverage: {
       provider: 'v8',
       reporter: ['text', 'json', 'html'],
+      // vitest 4 dropped `coverage.all`: list the sources so unloaded files still count
+      include: ['src/**/*.ts'],
       exclude: [
         'node_modules/',
         'dist/',
