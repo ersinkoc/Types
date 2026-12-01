@@ -1,7 +1,7 @@
 import { CodeBlock } from '@/components/common/CodeBlock';
 
 export function Examples() {
-  const resultExample = `import { Result, Ok, Err, isOk } from '@oxog/types';
+  const resultExample = `import { type Result, Ok, Err, isOk } from '@oxog/types';
 
 // Chaining operations
 function divide(a: number, b: number): Result<number, string> {
@@ -32,7 +32,8 @@ try {
   }
 }`;
 
-  const pluginExample = `import { Plugin, Kernel } from '@oxog/types';
+  const pluginExample = `import type { Plugin, Kernel } from '@oxog/types';
+import { createKernel } from '@oxog/plugin';
 
 const loggerPlugin: Plugin = {
   name: 'logger',
@@ -48,9 +49,13 @@ const loggerPlugin: Plugin = {
   },
 };
 
-// Use in a kernel
-const kernel = new Kernel();
-kernel.use(loggerPlugin);`;
+// @oxog/types only defines the Kernel interface.
+// @oxog/plugin provides an implementation:
+const kernel = createKernel();
+kernel.use(loggerPlugin);
+await kernel.init();
+
+kernel.emit('log', 'hello'); // [LOG] hello`;
 
   return (
     <div className="container max-w-screen-2xl mx-auto px-4 py-12">
@@ -80,7 +85,8 @@ kernel.use(loggerPlugin);`;
           <section>
             <h2 className="text-3xl font-bold mb-4">Plugin Architecture</h2>
             <p className="text-muted-foreground mb-4">
-              Creating a logger plugin:
+              Creating a logger plugin and registering it with a kernel from @oxog/plugin
+              (<code>npm install @oxog/plugin</code>):
             </p>
             <CodeBlock code={pluginExample} language="typescript" />
           </section>

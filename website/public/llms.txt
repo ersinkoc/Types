@@ -1,4 +1,4 @@
-@oxog/types - LLM-Native Documentation v1.0.3
+@oxog/types - LLM-Native Documentation v1.1.2
 
 PACKAGE OVERVIEW
 @oxog/types is the foundational TypeScript package for the @oxog ecosystem, providing zero-dependency type definitions for micro-kernel plugin architecture, functional error handling, and common utilities. Pure TypeScript, no runtime dependencies.
@@ -9,18 +9,19 @@ Plugin<TContext>
 Standard plugin interface with lifecycle hooks:
 - name: string (unique identifier)
 - version: string (semantic version)
-- dependencies?: string[] (optional plugin dependencies)
-- install: (kernel: Kernel<TContext>) => void (called on registration)
-- onInit?: (context: TContext) => MaybePromise<void> (after all plugins)
-- onDestroy?: () => MaybePromise<void> (on unregister)
-- onError?: (error: Error) => void (error handler)
+- dependencies?: readonly string[] (optional plugin dependencies)
+- install(kernel: Kernel<TContext>): void (called on registration)
+- onInit?(context: TContext): MaybePromise<void> (after all plugins)
+- onDestroy?(): MaybePromise<void> (on unregister)
+- onError?(error: Error): void (error handler)
+Hooks use method syntax, so a context-agnostic Plugin is assignable to Plugin<MyContext>.
 
 Kernel<TContext>
 Micro-kernel interface for plugin management:
 - use(plugin: Plugin<TContext>): this (register plugin)
 - unregister(name: string): boolean (remove plugin)
-- getPlugin<T>(name: string): T | undefined (retrieve plugin)
-- listPlugins(): ReadonlyArray<Plugin> (list all plugins)
+- getPlugin<T extends Plugin<TContext>>(name: string): T | undefined (retrieve plugin)
+- listPlugins(): ReadonlyArray<Plugin<TContext>> (list all plugins)
 - hasPlugin(name: string): boolean (check existence)
 - emit<K extends string>(event: K, payload?: unknown): void (emit event)
 - on<K extends string>(event: K, handler: (payload: unknown) => void): Unsubscribe (subscribe)
@@ -38,7 +39,7 @@ Ok<T> Interface:
 - match<U>(handlers): U (pattern matching)
 - unwrap(): T (assert success)
 - unwrapOr(defaultValue: T): T
-- unwrapOrElse(fn: () => T): T
+- unwrapOrElse<U>(fn: (error: never) => U): T
 
 Err<E> Interface:
 - ok: false
@@ -47,9 +48,9 @@ Err<E> Interface:
 - flatMap<U, F>(fn: (value: never) => Result<U, F>): Err<E>
 - mapErr<F>(fn: (error: E) => F): Result<never, F>
 - match<U>(handlers): U
-- unwrap(): never (throws)
+- unwrap(): never (throws an Error whose cause is the original error)
 - unwrapOr<T>(defaultValue: T): T
-- unwrapOrElse<T>(fn: () => T): T
+- unwrapOrElse<U>(fn: (error: E) => U): U
 
 Factory Functions:
 - Ok<T>(value: T): Ok<T>
@@ -61,22 +62,22 @@ ResultUtils (v1.0.3):
 - all<T, E>(results: Result<T, E>[]): Result<T[], E> - Combine multiple results
 
 Helpers:
-- isOk<T>(result: Result<T, unknown>): result is Ok<T>
-- isErr<E>(result: Result<unknown, E>): result is Err<E>
+- isOk<T>(value: Result<T, unknown>): value is Ok<T>
+- isErr<E>(value: Result<unknown, E>): value is Err<E>
 - isResult<T, E>(value: unknown): value is Result<T, E>
 
 ERROR CLASSES
 OxogError: Base error class with code and context
-- constructor(message: string, code: string, context?: Record<string, unknown>)
+- constructor(message: string, code: string, context?: Record<string, unknown>, options?: { cause?: unknown })
 - code: string (error code for programmatic handling)
 - context?: Record<string, unknown> (additional error context)
 
 ValidationError: Validation-specific errors
-- constructor(message: string, context?: Record<string, unknown>)
+- constructor(message: string, context?: Record<string, unknown>, options?: { cause?: unknown })
 - Inherits from OxogError with code: ErrorCodes.VALIDATION_ERROR
 
 PluginError: Plugin-related errors
-- constructor(message: string, pluginName: string, context?: Record<string, unknown>)
+- constructor(message: string, pluginName: string, context?: Record<string, unknown>, options?: { cause?: unknown })
 - pluginName: string (name of failing plugin)
 - context always includes { pluginName, ...additionalContext }
 - Inherits from OxogError with code: ErrorCodes.PLUGIN_ERROR
@@ -96,10 +97,10 @@ EVENT SYSTEM
 EventMap: Base interface for event payloads
 - [event: string]: unknown
 
-EventHandler<TEvents, K>: Type-safe event handler
+EventHandler<TEvents extends object, K>: Type-safe event handler (plain interfaces work, no index signature needed)
 - (payload: TEvents[K]) => void
 
-TypedEventEmitter<TEvents>: Event emitter interface
+TypedEventEmitter<TEvents extends object = EventMap>: Event emitter interface
 - on<K>(event: K, handler): Unsubscribe
 - off<K>(event: K, handler): void
 - emit<K>(event: K, payload): void
@@ -156,7 +157,7 @@ Array Utilities:
 CONSTANTS
 OXOG_PLUGIN: Symbol.for('@oxog/plugin')
 OXOG_KERNEL: Symbol.for('@oxog/kernel')
-OXOG_VERSION: '1.0.3'
+OXOG_VERSION: '1.1.2'
 
 USAGE PATTERNS
 
@@ -185,7 +186,7 @@ if (isOk(result)) {
 
 ResultUtils & flatMap (v1.0.3):
 // Wrap throwing function
-const parsed = ResultUtils.tryCatch(() => JSON.parse(input));
+const parsed = ResultUtils.tryCatch(() => JSON.parse('{"valid": true}'));
 
 // Wrap promise
 const data = await ResultUtils.fromPromise(fetch('/api'));
@@ -233,8 +234,8 @@ TECHNICAL DETAILS
 - TypeScript strict mode
 - ES2022 target
 - ESM + CJS builds
-- 100% test coverage (250 tests)
-- Bundle size: < 3KB gzipped
+- 100% test coverage (257 tests)
+- Bundle size: ~1.2KB gzipped (ESM build)
 - Universal (Node.js + Browser)
 - Node.js >= 18
 - TypeScript >= 5.0
@@ -247,7 +248,7 @@ All exports available from '@oxog/types':
 - OxogError, ValidationError, PluginError, ErrorCodes
 - isPlugin, isKernel, isOxogError, isValidationError, isPluginError
 - EventMap, EventHandler, TypedEventEmitter, Unsubscribe
-- Branded, Brand, DeepPartial, DeepReadonly, DeepRequired, DeepMutable
+- Builtin, Branded, Brand, DeepPartial, DeepReadonly, DeepRequired, DeepMutable
 - MaybePromise, AsyncFunction, SyncFunction, AnyFunction
 - JsonPrimitive, JsonArray, JsonObject, JsonValue
 - Prettify, StrictOmit, StrictPick, NonEmptyArray, Nullable, Optional

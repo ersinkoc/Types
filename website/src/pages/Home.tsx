@@ -6,7 +6,7 @@ import { CopyButton } from '@/components/common/CopyButton';
 import { PACKAGE_NAME, VERSION, GITHUB_REPO } from '@/lib/constants';
 
 export function Home() {
-  const quickStartCode = `import { Plugin, Result, Ok, Err, isOk } from '${PACKAGE_NAME}';
+  const quickStartCode = `import { type Plugin, type Result, Ok, Err, isOk } from '${PACKAGE_NAME}';
 
 // Rust-inspired Result type for functional error handling
 function divide(a: number, b: number): Result<number, string> {
@@ -62,8 +62,8 @@ const myPlugin: Plugin = {
 
             {/* Subtitle */}
             <p className="text-lg lg:text-xl text-muted-foreground mb-10 max-w-2xl leading-relaxed">
-              Type-safe plugin architecture, Rust-inspired Result type, and comprehensive
-              error handling. The only type library you'll ever need for building robust applications.
+              Plugin and kernel interfaces, a Rust-inspired Result type, structured error classes,
+              type guards and utility types shared across the @oxog ecosystem.
             </p>
 
             {/* CTA Buttons */}
@@ -97,7 +97,7 @@ const myPlugin: Plugin = {
           <div className="text-center mb-12">
             <h2 className="text-3xl lg:text-4xl font-bold mb-4">Quick Start</h2>
             <p className="text-muted-foreground text-lg max-w-xl mx-auto">
-              Start using type-safe Result types and plugins in seconds with our intuitive API.
+              Return Results instead of throwing, and describe plugins with a shared interface.
             </p>
           </div>
 
@@ -153,7 +153,7 @@ const myPlugin: Plugin = {
               </div>
               <h3 className="text-xl font-semibold mb-3">Plugin System</h3>
               <p className="text-muted-foreground leading-relaxed">
-                Micro-kernel architecture with a powerful plugin system. Extend functionality with ease.
+                Standard Plugin and Kernel interfaces for micro-kernel architectures. @oxog/plugin provides the kernel implementation.
               </p>
             </div>
           </div>
@@ -189,16 +189,16 @@ const myPlugin: Plugin = {
             <FeatureCard
               icon={<CheckCircle className="w-5 h-5" />}
               title="100% Coverage"
-              description="Thoroughly tested with 250 tests passing"
+              description="257 tests with 100% line, branch and function coverage"
             />
           </div>
 
           {/* Stats */}
           <div className="mt-16 grid grid-cols-2 md:grid-cols-4 gap-6 text-center">
             <StatCard value="0" label="Dependencies" />
-            <StatCard value="< 3KB" label="Bundle Size" />
+            <StatCard value="~1.2 KB" label="Gzipped (ESM)" />
             <StatCard value="100%" label="TypeScript" />
-            <StatCard value="250" label="Tests" />
+            <StatCard value="257" label="Tests" />
           </div>
         </div>
       </section>

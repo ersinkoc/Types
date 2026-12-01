@@ -3,7 +3,7 @@ import { CodeBlock } from '@/components/common/CodeBlock';
 export function Docs() {
   const installationCode = `npm install @oxog/types`;
 
-  const resultCode = `import { Result, Ok, Err, isOk } from '@oxog/types';
+  const resultCode = `import { type Result, Ok, Err, isOk } from '@oxog/types';
 
 function divide(a: number, b: number): Result<number, string> {
   if (b === 0) {
@@ -17,7 +17,7 @@ if (isOk(result)) {
   console.log(result.value); // 5
 }`;
 
-  const pluginCode = `import { Plugin, Kernel } from '@oxog/types';
+  const pluginCode = `import type { Plugin, Kernel } from '@oxog/types';
 
 const myPlugin: Plugin = {
   name: 'my-plugin',
@@ -57,7 +57,9 @@ const myPlugin: Plugin = {
           <section>
             <h2 className="text-3xl font-bold mb-4">Plugin Architecture</h2>
             <p className="text-muted-foreground mb-4">
-              Create plugins using the standardized Plugin interface:
+              Create plugins using the standardized Plugin interface. @oxog/types only defines the
+              interface; register plugins with a Kernel implementation such as @oxog/plugin's{' '}
+              <code>createKernel()</code>:
             </p>
             <CodeBlock code={pluginCode} language="typescript" />
           </section>
