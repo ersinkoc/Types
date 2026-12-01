@@ -27,7 +27,7 @@ function safeStringify(value: unknown): string {
 
   try {
     const seen = new WeakSet();
-    return JSON.stringify(value, (_key, val) => {
+    return JSON.stringify(value, (_key: string, val: unknown): unknown => {
       if (typeof val === 'bigint') {
         return val.toString();
       }
@@ -344,7 +344,7 @@ export const ResultUtils = {
     const values: T[] = [];
     for (const result of results) {
       if (!result.ok) {
-        return result as Err<E>;
+        return result;
       }
       values.push(result.value);
     }

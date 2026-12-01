@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { Result, Ok, Err, ResultUtils } from '../../src/result.js';
+import { type Result, Ok, Err, ResultUtils } from '../../src/result.js';
 import { isOk, isErr } from '../../src/guards.js';
 
 describe('Ok', () => {
@@ -434,6 +434,7 @@ describe('ResultUtils', () => {
 
     it('should wrap non-Error throws in Error', () => {
       const result = ResultUtils.tryCatch(() => {
+        // eslint-disable-next-line @typescript-eslint/only-throw-error -- the non-Error throw under test
         throw 'string error';
       });
 
@@ -462,6 +463,7 @@ describe('ResultUtils', () => {
     });
 
     it('should wrap non-Error rejections in Error', async () => {
+      // eslint-disable-next-line @typescript-eslint/prefer-promise-reject-errors -- the non-Error rejection under test
       const result = await ResultUtils.fromPromise(Promise.reject('string error'));
 
       expect(isErr(result)).toBe(true);

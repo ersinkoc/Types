@@ -142,7 +142,7 @@ export function isResult<T, E>(value: unknown): value is Result<T, E> {
     value !== null &&
     typeof value === 'object' &&
     typeof (value as Result<T, E>).ok === 'boolean' &&
-    (('value' in (value as object)) || ('error' in (value as object)))
+    ('value' in value || 'error' in value)
   );
 }
 
