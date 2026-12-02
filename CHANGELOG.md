@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.2.1] - 2026-12-02
+
 ### Fixed
 
 - `Err#unwrap()` described an object that referenced the same value twice as circular: `Err({ from: x, to: x }).unwrap()` threw `... {"from":{...},"to":"[Circular]"}`. Only real cycles are written as `"[Circular]"` now.
