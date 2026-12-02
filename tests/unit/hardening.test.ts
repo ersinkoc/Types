@@ -1,7 +1,7 @@
 import { describe, it, expect, vi } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { OxogError, ValidationError, PluginError, ErrorCodes } from '../../src/errors.js';
-import { Err } from '../../src/result.js';
+import { Err, ResultUtils } from '../../src/result.js';
 import { isPlugin } from '../../src/guards.js';
 import { OXOG_VERSION } from '../../src/constants.js';
 import type { EventHandler, TypedEventEmitter } from '../../src/events.js';
@@ -82,5 +82,43 @@ describe('OXOG_VERSION', () => {
       version: string;
     };
     expect(OXOG_VERSION).toBe(manifest.version);
+  });
+});
+
+describe('Err#unwrap message', () => {
+  it('writes a shared (non-circular) reference in full (was: "[Circular]")', () => {
+    const shared = { id: 7 };
+    expect(() => Err({ from: shared, to: shared }).unwrap()).toThrow(
+      '[OxogTypes] Cannot unwrap Err: {"from":{"id":7},"to":{"id":7}}'
+    );
+    const cyclic: Record<string, unknown> = { n: 1 };
+    cyclic.self = cyclic;
+    expect(() => Err(cyclic).unwrap()).toThrow('[OxogTypes] Cannot unwrap Err: {"n":1,"self":"[Circular]"}');
+  });
+});
+
+describe('ResultUtils with non-Error throws', () => {
+  it('keeps the thrown value as cause and describes objects as JSON (was: "[object Object]", value lost)', async () => {
+    const thrown = { code: 'E_DB' };
+    const sync = ResultUtils.tryCatch(() => {
+      // eslint-disable-next-line @typescript-eslint/only-throw-error -- the non-Error throw under test
+      throw thrown;
+    });
+    // eslint-disable-next-line @typescript-eslint/prefer-promise-reject-errors -- the non-Error rejection under test
+    const async = await ResultUtils.fromPromise(Promise.reject(thrown));
+    for (const result of [sync, async]) {
+      expect(result.ok).toBe(false);
+      if (!result.ok) {
+        expect(result.error.message).toBe('{"code":"E_DB"}');
+        expect(result.error.cause).toBe(thrown);
+      }
+    }
+  });
+
+  it('does not throw for a null-prototype object (was: TypeError from String())', () => {
+    const result = ResultUtils.tryCatch(() => {
+      throw Object.create(null);
+    });
+    expect(result.ok).toBe(false);
   });
 });

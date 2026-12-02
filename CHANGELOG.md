@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- `Err#unwrap()` described an object that referenced the same value twice as circular: `Err({ from: x, to: x }).unwrap()` threw `... {"from":{...},"to":"[Circular]"}`. Only real cycles are written as `"[Circular]"` now.
+- `ResultUtils.tryCatch()` and `ResultUtils.fromPromise()` lost a thrown or rejected value that is not an `Error`: it became `new Error('[object Object]')` with no reference to the original. The `Error` now keeps the value as `cause` and describes objects as JSON (`{"code":"E_DB"}`); strings and other primitives keep their message. A thrown null-prototype object no longer makes `tryCatch()` itself throw a `TypeError`.
+
 ## [1.2.0] - 2026-12-02
 
 ### Added

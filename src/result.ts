@@ -26,16 +26,21 @@ function safeStringify(value: unknown): string {
   }
 
   try {
-    const seen = new WeakSet();
-    return JSON.stringify(value, (_key: string, val: unknown): unknown => {
+    // Objects on the path from the root to the value being written: only a
+    // reference back to one of them is a cycle (a shared sibling is not).
+    const ancestors: unknown[] = [];
+    return JSON.stringify(value, function (this: unknown, _key: string, val: unknown): unknown {
       if (typeof val === 'bigint') {
         return val.toString();
       }
       if (typeof val === 'object' && val !== null) {
-        if (seen.has(val)) {
+        while (ancestors.length > 0 && ancestors[ancestors.length - 1] !== this) {
+          ancestors.pop();
+        }
+        if (ancestors.includes(val)) {
           return '[Circular]';
         }
-        seen.add(val);
+        ancestors.push(val);
       }
       return val;
     });
@@ -165,6 +170,18 @@ export type Result<T, E> = Ok<T> | Err<E>;
 /**
  * Internal implementation of Ok result.
  */
+/**
+ * Wraps a non-Error throw/rejection in an Error that keeps it as `cause`; objects
+ * are described as JSON instead of `[object Object]`.
+ */
+function toError(e: unknown): Error {
+  if (e instanceof Error) {
+    return e;
+  }
+  const message = typeof e === 'object' && e !== null ? safeStringify(e) : String(e);
+  return new Error(message, { cause: e });
+}
+
 class OkImpl<T> implements Ok<T> {
   readonly ok = true as const;
   readonly error = undefined as never;
@@ -304,7 +321,7 @@ export const ResultUtils = {
     try {
       return Ok(fn());
     } catch (e) {
-      return Err(e instanceof Error ? e : new Error(String(e)));
+      return Err(toError(e));
     }
   },
 
@@ -323,7 +340,7 @@ export const ResultUtils = {
     try {
       return Ok(await promise);
     } catch (e) {
-      return Err(e instanceof Error ? e : new Error(String(e)));
+      return Err(toError(e));
     }
   },
 
