@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-12-02
+
 ### Added
 
 - `typesVersions` for TypeScript projects with `moduleResolution: "node"` (node10), which ignores `exports`: `@oxog/types/plugin`, `/result`, `/errors`, `/guards`, `/events`, `/utils` and `/constants` now resolve to their type declarations there.
