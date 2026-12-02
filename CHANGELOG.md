@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Documentation
+
+- README: the "Plugin System" listing showed `install`, `onInit`, `onDestroy` and `onError` as function properties; `Plugin` declares them as methods (so a context-agnostic plugin can be registered with a kernel that has a specific context type). The listing now matches the declaration.
+- README: removed the `npm run example:01-basic-plugin` instructions (the package has no `example:*` scripts) and the stale "229 tests across 7 test files" count.
+
+### Added
+
+- Every README example is compiled and run by `tests/readme/readme-examples.test.ts`, with a drift guard that fails when a README code block changes without the test.
+
 ## [1.3.0] - 2026-12-02
 
 ### Fixed

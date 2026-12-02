@@ -69,10 +69,10 @@ interface Plugin<TContext = unknown> {
   readonly name: string;
   readonly version: string;
   readonly dependencies?: readonly string[];
-  install: (kernel: Kernel<TContext>) => void;
-  onInit?: (context: TContext) => MaybePromise<void>;
-  onDestroy?: () => MaybePromise<void>;
-  onError?: (error: Error) => void;
+  install(kernel: Kernel<TContext>): void;
+  onInit?(context: TContext): MaybePromise<void>;
+  onDestroy?(): MaybePromise<void>;
+  onError?(error: Error): void;
 }
 ```
 
@@ -266,7 +266,7 @@ const handler: EventHandler<AppEvents, 'user:login'> = (payload) => {
 
 ## Examples
 
-The package includes 15 comprehensive examples:
+The repository includes 15 examples in [`examples/`](examples/), one folder per topic:
 
 1. **Basic Plugin** - Creating and using plugins
 2. **Result Type** - Functional error handling
@@ -284,12 +284,7 @@ The package includes 15 comprehensive examples:
 14. **Typed Emitter** - Event emitter implementation
 15. **Real World** - Full integration example
 
-Run examples:
-```bash
-npm run example:01-basic-plugin
-npm run example:02-result-type
-# ... and more
-```
+They are not published to npm and the package has no `example:*` scripts; read them in the repository.
 
 ## Technical Details
 
@@ -310,9 +305,10 @@ npm run example:02-result-type
 ### Testing
 
 - 100% code coverage
-- 229 tests across 7 test files
 - Unit tests for all modules
+- Type tests for the utility types (checked by `npm run typecheck`)
 - Integration tests
+- Every README example is compiled and run (`tests/readme/readme-examples.test.ts`)
 - Vitest test runner
 
 ### Bundle Size
