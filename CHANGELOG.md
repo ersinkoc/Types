@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- `DeepPartial`, `DeepReadonly` and `DeepMutable` stopped at `Map`, `ReadonlyMap`, `Set` and `ReadonlySet` (they matched `Builtin` through `Symbol.toStringTag`), so values inside them were not made partial, readonly or mutable: `DeepPartial<{ users: Map<string, User> }>` still required complete `User` values. They now recurse into the values and keep the container type (`DeepPartial<Map<K, V>>` is `Map<K, DeepPartial<V>>`, `DeepPartial<Set<T>>` is `Set<DeepPartial<T>>`). Values that compiled before still do. `DeepRequired` still treats `Map`/`Set` as leaves, because recursing there would reject values that compile today; other built-ins (`Promise`, `WeakMap`, `Date`, ...) stay leaves everywhere.
+- `KeysOfType<T, V>` included `undefined` when `T` has optional properties, so `Pick<T, KeysOfType<T, V>>` did not compile (`Type 'undefined' is not assignable to type 'keyof T'`). `undefined` is now excluded; optional properties whose type includes `undefined` still do not match a `V` without it.
+
+### Added
+
+- Type tests for every utility type (`tests/unit/utils.types.test.ts`, checked by `npm run typecheck`).
+
 ## [1.2.1] - 2026-12-02
 
 ### Fixed

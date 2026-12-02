@@ -7,7 +7,11 @@
 declare const __brand: unique symbol;
 
 /**
- * Built-in types that should not be recursed into.
+ * Built-in types that should not be recursed into. `DeepPartial`,
+ * `DeepReadonly` and `DeepMutable` check `Map`, `ReadonlyMap`, `Set` and
+ * `ReadonlySet` first and recurse into their values, keeping the container type
+ * (a `Map` stays a `Map`). `DeepRequired` still treats them as leaves: recursing
+ * would reject values that compile today.
  */
 export type Builtin =
   // eslint-disable-next-line @typescript-eslint/no-unsafe-function-type -- any callable must stop recursion
@@ -72,7 +76,15 @@ export type Brand<T, B extends string> = Branded<T, B>;
  * };
  * ```
  */
-export type DeepPartial<T> = T extends Builtin
+export type DeepPartial<T> = T extends Map<infer K, infer V>
+  ? Map<K, DeepPartial<V>>
+  : T extends ReadonlyMap<infer K, infer V>
+  ? ReadonlyMap<K, DeepPartial<V>>
+  : T extends Set<infer U>
+  ? Set<DeepPartial<U>>
+  : T extends ReadonlySet<infer U>
+  ? ReadonlySet<DeepPartial<U>>
+  : T extends Builtin
   ? T
   : T extends object
   ? { [P in keyof T]?: DeepPartial<T[P]> }
@@ -103,7 +115,15 @@ export type DeepPartial<T> = T extends Builtin
  * readonlyConfig.api.url = 'https://other.com';
  * ```
  */
-export type DeepReadonly<T> = T extends Builtin
+export type DeepReadonly<T> = T extends Map<infer K, infer V>
+  ? Map<K, DeepReadonly<V>>
+  : T extends ReadonlyMap<infer K, infer V>
+  ? ReadonlyMap<K, DeepReadonly<V>>
+  : T extends Set<infer U>
+  ? Set<DeepReadonly<U>>
+  : T extends ReadonlySet<infer U>
+  ? ReadonlySet<DeepReadonly<U>>
+  : T extends Builtin
   ? T
   : T extends object
   ? { readonly [P in keyof T]: DeepReadonly<T[P]> }
@@ -390,9 +410,13 @@ export type OptionalKeys<T, K extends keyof T> = Omit<T, K> & Partial<Pick<T, K>
  * type StringKeys = KeysOfType<User, string>; // 'name' | 'email'
  * ```
  */
-export type KeysOfType<T, V> = {
-  [K in keyof T]: T[K] extends V ? K : never;
-}[keyof T];
+export type KeysOfType<T, V> = Exclude<
+  {
+    [K in keyof T]: T[K] extends V ? K : never;
+  }[keyof T],
+  // Optional properties add `undefined` to the indexed union; it is not a key
+  undefined
+>;
 
 /**
  * Type that excludes null and undefined from T.
@@ -436,7 +460,15 @@ export type Mutable<T> = { -readonly [P in keyof T]: T[P] };
  * // { api: { url: string } }
  * ```
  */
-export type DeepMutable<T> = T extends Builtin
+export type DeepMutable<T> = T extends Map<infer K, infer V>
+  ? Map<K, DeepMutable<V>>
+  : T extends ReadonlyMap<infer K, infer V>
+  ? ReadonlyMap<K, DeepMutable<V>>
+  : T extends Set<infer U>
+  ? Set<DeepMutable<U>>
+  : T extends ReadonlySet<infer U>
+  ? ReadonlySet<DeepMutable<U>>
+  : T extends Builtin
   ? T
   : T extends object
   ? { -readonly [P in keyof T]: DeepMutable<T[P]> }
