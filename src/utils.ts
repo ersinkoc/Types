@@ -15,12 +15,7 @@ declare const __brand: unique symbol;
  */
 export type Builtin =
   // eslint-disable-next-line @typescript-eslint/no-unsafe-function-type -- any callable must stop recursion
-  | Function
-  | Date
-  | Error
-  | RegExp
-  | Generator
-  | { readonly [Symbol.toStringTag]: string };
+  Function | Date | Error | RegExp | Generator | { readonly [Symbol.toStringTag]: string };
 
 /**
  * Creates a branded type for type-safe identifiers.
@@ -76,19 +71,20 @@ export type Brand<T, B extends string> = Branded<T, B>;
  * };
  * ```
  */
-export type DeepPartial<T> = T extends Map<infer K, infer V>
-  ? Map<K, DeepPartial<V>>
-  : T extends ReadonlyMap<infer K, infer V>
-  ? ReadonlyMap<K, DeepPartial<V>>
-  : T extends Set<infer U>
-  ? Set<DeepPartial<U>>
-  : T extends ReadonlySet<infer U>
-  ? ReadonlySet<DeepPartial<U>>
-  : T extends Builtin
-  ? T
-  : T extends object
-  ? { [P in keyof T]?: DeepPartial<T[P]> }
-  : T;
+export type DeepPartial<T> =
+  T extends Map<infer K, infer V>
+    ? Map<K, DeepPartial<V>>
+    : T extends ReadonlyMap<infer K, infer V>
+      ? ReadonlyMap<K, DeepPartial<V>>
+      : T extends Set<infer U>
+        ? Set<DeepPartial<U>>
+        : T extends ReadonlySet<infer U>
+          ? ReadonlySet<DeepPartial<U>>
+          : T extends Builtin
+            ? T
+            : T extends object
+              ? { [P in keyof T]?: DeepPartial<T[P]> }
+              : T;
 
 /**
  * Deep readonly - all nested properties readonly.
@@ -115,19 +111,20 @@ export type DeepPartial<T> = T extends Map<infer K, infer V>
  * readonlyConfig.api.url = 'https://other.com';
  * ```
  */
-export type DeepReadonly<T> = T extends Map<infer K, infer V>
-  ? Map<K, DeepReadonly<V>>
-  : T extends ReadonlyMap<infer K, infer V>
-  ? ReadonlyMap<K, DeepReadonly<V>>
-  : T extends Set<infer U>
-  ? Set<DeepReadonly<U>>
-  : T extends ReadonlySet<infer U>
-  ? ReadonlySet<DeepReadonly<U>>
-  : T extends Builtin
-  ? T
-  : T extends object
-  ? { readonly [P in keyof T]: DeepReadonly<T[P]> }
-  : T;
+export type DeepReadonly<T> =
+  T extends Map<infer K, infer V>
+    ? Map<K, DeepReadonly<V>>
+    : T extends ReadonlyMap<infer K, infer V>
+      ? ReadonlyMap<K, DeepReadonly<V>>
+      : T extends Set<infer U>
+        ? Set<DeepReadonly<U>>
+        : T extends ReadonlySet<infer U>
+          ? ReadonlySet<DeepReadonly<U>>
+          : T extends Builtin
+            ? T
+            : T extends object
+              ? { readonly [P in keyof T]: DeepReadonly<T[P]> }
+              : T;
 
 /**
  * Deep required - all nested properties required.
@@ -156,8 +153,8 @@ export type DeepReadonly<T> = T extends Map<infer K, infer V>
 export type DeepRequired<T> = T extends Builtin
   ? T
   : T extends object
-  ? { [P in keyof T]-?: DeepRequired<T[P]> }
-  : T;
+    ? { [P in keyof T]-?: DeepRequired<T[P]> }
+    : T;
 
 /**
  * Value that may be a promise.
@@ -460,19 +457,20 @@ export type Mutable<T> = { -readonly [P in keyof T]: T[P] };
  * // { api: { url: string } }
  * ```
  */
-export type DeepMutable<T> = T extends Map<infer K, infer V>
-  ? Map<K, DeepMutable<V>>
-  : T extends ReadonlyMap<infer K, infer V>
-  ? ReadonlyMap<K, DeepMutable<V>>
-  : T extends Set<infer U>
-  ? Set<DeepMutable<U>>
-  : T extends ReadonlySet<infer U>
-  ? ReadonlySet<DeepMutable<U>>
-  : T extends Builtin
-  ? T
-  : T extends object
-  ? { -readonly [P in keyof T]: DeepMutable<T[P]> }
-  : T;
+export type DeepMutable<T> =
+  T extends Map<infer K, infer V>
+    ? Map<K, DeepMutable<V>>
+    : T extends ReadonlyMap<infer K, infer V>
+      ? ReadonlyMap<K, DeepMutable<V>>
+      : T extends Set<infer U>
+        ? Set<DeepMutable<U>>
+        : T extends ReadonlySet<infer U>
+          ? ReadonlySet<DeepMutable<U>>
+          : T extends Builtin
+            ? T
+            : T extends object
+              ? { -readonly [P in keyof T]: DeepMutable<T[P]> }
+              : T;
 
 /**
  * Tuple type with exact length.

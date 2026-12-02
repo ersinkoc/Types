@@ -55,14 +55,18 @@ describe('deep utility types', () => {
 
   it('DeepPartial recurses into Map and Set values, keeping the container type', () => {
     expectTypeOf<DeepPartial<Map<string, User>>>().toEqualTypeOf<Map<string, DeepPartial<User>>>();
-    expectTypeOf<DeepPartial<ReadonlyMap<string, User>>>().toEqualTypeOf<ReadonlyMap<string, DeepPartial<User>>>();
+    expectTypeOf<DeepPartial<ReadonlyMap<string, User>>>().toEqualTypeOf<
+      ReadonlyMap<string, DeepPartial<User>>
+    >();
     expectTypeOf<DeepPartial<Set<User>>>().toEqualTypeOf<Set<DeepPartial<User>>>();
     expectTypeOf<DeepPartial<ReadonlySet<User>>>().toEqualTypeOf<ReadonlySet<DeepPartial<User>>>();
     // compatible: full values are still accepted
     expectTypeOf<{ users: Map<string, User>; tags: Set<User> }>().toExtend<
       DeepPartial<{ users: Map<string, User>; tags: Set<User> }>
     >();
-    expectTypeOf<Map<string, { address: { city: string } }>>().toExtend<DeepPartial<Map<string, User>>>();
+    expectTypeOf<Map<string, { address: { city: string } }>>().toExtend<
+      DeepPartial<Map<string, User>>
+    >();
     // other built-ins stay leaves
     expectTypeOf<DeepPartial<Promise<User>>>().toEqualTypeOf<Promise<User>>();
     expectTypeOf<DeepPartial<WeakMap<object, User>>>().toEqualTypeOf<WeakMap<object, User>>();
@@ -73,7 +77,9 @@ describe('deep utility types', () => {
       readonly name: string;
       readonly address: { readonly city: string; readonly zip: string };
     }>();
-    expectTypeOf<DeepReadonly<Map<string, User>>>().toEqualTypeOf<Map<string, DeepReadonly<User>>>();
+    expectTypeOf<DeepReadonly<Map<string, User>>>().toEqualTypeOf<
+      Map<string, DeepReadonly<User>>
+    >();
     expectTypeOf<DeepReadonly<Set<User>>>().toEqualTypeOf<Set<DeepReadonly<User>>>();
     expectTypeOf<DeepMutable<{ readonly s: ReadonlySet<{ readonly n: string }> }>>().toEqualTypeOf<{
       s: ReadonlySet<{ n: string }>;
@@ -126,7 +132,10 @@ describe('object helpers', () => {
   }
 
   it('pick, omit and reshape keys', () => {
-    expectTypeOf<StrictOmit<Post, 'body' | 'tags'>>().toEqualTypeOf<{ id: number; title: string }>();
+    expectTypeOf<StrictOmit<Post, 'body' | 'tags'>>().toEqualTypeOf<{
+      id: number;
+      title: string;
+    }>();
     expectTypeOf<StrictPick<Post, 'id'>>().toEqualTypeOf<{ id: number }>();
     expectTypeOf<Prettify<RequireKeys<Post, 'body'>>>().toEqualTypeOf<{
       id: number;
@@ -142,7 +151,12 @@ describe('object helpers', () => {
     }>();
     expectTypeOf<KeysOfType<Post, string>>().toEqualTypeOf<'title'>();
     expectTypeOf<ValueOf<{ a: 1; b: 'x' }>>().toEqualTypeOf<1 | 'x'>();
-    expectTypeOf<Mutable<Post>>().toEqualTypeOf<{ id: number; title: string; body?: string; tags: string[] }>();
+    expectTypeOf<Mutable<Post>>().toEqualTypeOf<{
+      id: number;
+      title: string;
+      body?: string;
+      tags: string[];
+    }>();
   });
 
   it('nullability helpers', () => {

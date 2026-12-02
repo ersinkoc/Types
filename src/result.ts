@@ -243,7 +243,9 @@ class ErrImpl<E> implements Err<E> {
   }
 
   unwrap(): never {
-    throw new Error(`[OxogTypes] Cannot unwrap Err: ${safeStringify(this.error)}`, { cause: this.error });
+    throw new Error(`[OxogTypes] Cannot unwrap Err: ${safeStringify(this.error)}`, {
+      cause: this.error,
+    });
   }
 
   unwrapOr<T>(defaultValue: T): T {

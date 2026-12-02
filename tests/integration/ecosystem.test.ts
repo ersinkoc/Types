@@ -4,7 +4,14 @@ import type { EventMap, EventHandler } from '../../src/events.js';
 import type { Result } from '../../src/result.js';
 import { Ok, Err } from '../../src/result.js';
 import { OxogError as OxogErrorClass, ValidationError, PluginError } from '../../src/errors.js';
-import { isPlugin, isKernel, isOk, isErr, isOxogError, isValidationError } from '../../src/guards.js';
+import {
+  isPlugin,
+  isKernel,
+  isOk,
+  isErr,
+  isOxogError,
+  isValidationError,
+} from '../../src/guards.js';
 import type { Branded, DeepPartial, MaybePromise } from '../../src/utils.js';
 
 // Mock Kernel implementation for testing

@@ -42,10 +42,9 @@ export interface EventMap {
  * };
  * ```
  */
-export type EventHandler<
-  TEvents extends object,
-  K extends keyof TEvents
-> = (payload: TEvents[K]) => void;
+export type EventHandler<TEvents extends object, K extends keyof TEvents> = (
+  payload: TEvents[K]
+) => void;
 
 /**
  * Typed event emitter interface.

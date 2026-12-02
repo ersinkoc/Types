@@ -43,11 +43,7 @@ describe('OxogError', () => {
 
   it('should create error with message, code, and context', () => {
     const context = { host: 'localhost', port: 5432 };
-    const error = new OxogError(
-      'Connection failed',
-      ErrorCodes.DEPENDENCY_ERROR,
-      context
-    );
+    const error = new OxogError('Connection failed', ErrorCodes.DEPENDENCY_ERROR, context);
 
     expect(error.message).toBe('Connection failed');
     expect(error.code).toBe(ErrorCodes.DEPENDENCY_ERROR);
@@ -140,7 +136,10 @@ describe('PluginError', () => {
 
     expect(error.message).toBe('Cache initialization failed');
     expect(error.pluginName).toBe('cache-plugin');
-    expect(error.context).toEqual({ pluginName: 'cache-plugin', reason: 'Redis connection failed' });
+    expect(error.context).toEqual({
+      pluginName: 'cache-plugin',
+      reason: 'Redis connection failed',
+    });
   });
 
   it('should merge context with plugin name', () => {

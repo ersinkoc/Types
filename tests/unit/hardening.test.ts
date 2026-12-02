@@ -31,7 +31,11 @@ describe('error cause', () => {
 describe('runtimes without Error.captureStackTrace', () => {
   it('still constructs errors', () => {
     const descriptor = Object.getOwnPropertyDescriptor(Error, 'captureStackTrace');
-    Object.defineProperty(Error, 'captureStackTrace', { value: undefined, configurable: true, writable: true });
+    Object.defineProperty(Error, 'captureStackTrace', {
+      value: undefined,
+      configurable: true,
+      writable: true,
+    });
     try {
       expect(() => new PluginError('x', 'p')).not.toThrow();
       expect(new ValidationError('y').name).toBe('ValidationError');
@@ -48,7 +52,7 @@ describe('typing', () => {
       stop: undefined;
     }
     const seen: number[] = [];
-    const handler: EventHandler<AppEvents, 'ready'> = payload => seen.push(payload.at);
+    const handler: EventHandler<AppEvents, 'ready'> = (payload) => seen.push(payload.at);
     const emitter: Pick<TypedEventEmitter<AppEvents>, 'emit'> = {
       emit: (event, payload) => {
         if (event === 'ready') handler(payload as AppEvents['ready']);
@@ -78,7 +82,9 @@ describe('typing', () => {
 
 describe('OXOG_VERSION', () => {
   it('matches package.json', () => {
-    const manifest = JSON.parse(readFileSync(new URL('../../package.json', import.meta.url), 'utf8')) as {
+    const manifest = JSON.parse(
+      readFileSync(new URL('../../package.json', import.meta.url), 'utf8')
+    ) as {
       version: string;
     };
     expect(OXOG_VERSION).toBe(manifest.version);
@@ -93,7 +99,9 @@ describe('Err#unwrap message', () => {
     );
     const cyclic: Record<string, unknown> = { n: 1 };
     cyclic.self = cyclic;
-    expect(() => Err(cyclic).unwrap()).toThrow('[OxogTypes] Cannot unwrap Err: {"n":1,"self":"[Circular]"}');
+    expect(() => Err(cyclic).unwrap()).toThrow(
+      '[OxogTypes] Cannot unwrap Err: {"n":1,"self":"[Circular]"}'
+    );
   });
 });
 

@@ -453,9 +453,7 @@ describe('ResultUtils', () => {
     });
 
     it('should return Err for rejected promise', async () => {
-      const result = await ResultUtils.fromPromise(
-        Promise.reject(new Error('failed'))
-      );
+      const result = await ResultUtils.fromPromise(Promise.reject(new Error('failed')));
 
       expect(isErr(result)).toBe(true);
       expect(result.error).toBeInstanceOf(Error);
@@ -495,11 +493,7 @@ describe('ResultUtils', () => {
     });
 
     it('should work with mixed types', () => {
-      const results: Result<number | string, string>[] = [
-        Ok(1),
-        Ok('two'),
-        Ok(3),
-      ];
+      const results: Result<number | string, string>[] = [Ok(1), Ok('two'), Ok(3)];
       const result = ResultUtils.all(results);
 
       expect(isOk(result)).toBe(true);

@@ -1,5 +1,14 @@
 import { describe, it, expect } from 'vitest';
-import { isPlugin, isKernel, isOxogError, isValidationError, isPluginError, isResult, isOk, isErr } from '../../src/guards.js';
+import {
+  isPlugin,
+  isKernel,
+  isOxogError,
+  isValidationError,
+  isPluginError,
+  isResult,
+  isOk,
+  isErr,
+} from '../../src/guards.js';
 import { OxogError, ValidationError, PluginError, ErrorCodes } from '../../src/errors.js';
 import { Ok, Err } from '../../src/result.js';
 import type { Result } from '../../src/result.js';
