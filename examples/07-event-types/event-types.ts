@@ -176,25 +176,27 @@ console.log('\nComplex event handlers work correctly');
 
 // Example 7: Multiple handlers for same event
 class MultiHandlerEmitter implements TypedEventEmitter<EventMap> {
-  private events = new Map<string, Set<Function>>();
+  private events = new Map<keyof EventMap, Set<(payload: unknown) => void>>();
 
-  on<K extends string>(event: K, handler: (payload: unknown) => void): () => void {
+  on<K extends keyof EventMap>(event: K, handler: (payload: unknown) => void): () => void {
     if (!this.events.has(event)) {
       this.events.set(event, new Set());
     }
     this.events.get(event)!.add(handler);
-    return () => this.events.get(event)?.delete(handler);
+    return () => {
+      this.events.get(event)?.delete(handler);
+    };
   }
 
-  off<K extends string>(event: K, handler: (payload: unknown) => void): void {
+  off<K extends keyof EventMap>(event: K, handler: (payload: unknown) => void): void {
     this.events.get(event)?.delete(handler);
   }
 
-  emit<K extends string>(event: K, payload: unknown): void {
+  emit<K extends keyof EventMap>(event: K, payload: unknown): void {
     this.events.get(event)?.forEach((handler) => handler(payload));
   }
 
-  once<K extends string>(event: K, handler: (payload: unknown) => void): () => void {
+  once<K extends keyof EventMap>(event: K, handler: (payload: unknown) => void): () => void {
     const unsubscribe = this.on(event, (payload) => {
       handler(payload);
       unsubscribe();

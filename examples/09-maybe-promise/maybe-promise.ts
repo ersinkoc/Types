@@ -17,8 +17,10 @@ function getData(id: string): MaybePromise<string> {
 }
 
 console.log('1. Sync/Async function:');
-getData('sync').then((data) => console.log('  sync result:', data));
-getData('async').then((data) => console.log('  async result:', data));
+// A MaybePromise can be a plain value, which has no .then(): normalize it with
+// Promise.resolve() (or `await` it) before chaining.
+Promise.resolve(getData('sync')).then((data) => console.log('  sync result:', data));
+Promise.resolve(getData('async')).then((data) => console.log('  async result:', data));
 
 // Example 2: Handler that accepts both sync and async
 type EventHandler = (data: string) => MaybePromise<void>;
@@ -34,7 +36,7 @@ const asyncHandler: EventHandler = async (data) => {
 
 console.log('\n2. Event handlers:');
 syncHandler('test data');
-asyncHandler('test data').then(() => {});
+Promise.resolve(asyncHandler('test data')).then(() => {});
 
 // Example 3: Data processor
 function processData<T>(data: T): MaybePromise<T> {
@@ -49,8 +51,8 @@ function processData<T>(data: T): MaybePromise<T> {
 }
 
 console.log('\n3. Data processing:');
-processData(42).then((result) => console.log('  Result:', result));
-processData('hello').then((result) => console.log('  Result:', result));
+Promise.resolve(processData(42)).then((result) => console.log('  Result:', result));
+Promise.resolve(processData('hello')).then((result) => console.log('  Result:', result));
 
 // Example 4: Validation function
 function validate(input: string): MaybePromise<{ valid: boolean; error?: string }> {
@@ -68,8 +70,8 @@ function validate(input: string): MaybePromise<{ valid: boolean; error?: string 
 }
 
 console.log('\n4. Validation:');
-validate('').then((result) => console.log('  Empty:', result));
-validate('test').then((result) => console.log('  Valid:', result));
+Promise.resolve(validate('')).then((result) => console.log('  Empty:', result));
+Promise.resolve(validate('test')).then((result) => console.log('  Valid:', result));
 
 // Example 5: Configuration loader
 type ConfigLoader = (key: string) => MaybePromise<string | undefined>;
@@ -96,7 +98,7 @@ function loadFromFile(key: string): Promise<string | undefined> {
 }
 
 console.log('\n5. Configuration loader:');
-configLoader('test').then((value) => console.log('  Config value:', value));
+Promise.resolve(configLoader('test')).then((value) => console.log('  Config value:', value));
 
 // Example 6: User processor
 interface User {
@@ -117,8 +119,8 @@ function fetchUserFromAPI(id: number): Promise<User | null> {
 }
 
 console.log('\n6. User processor:');
-fetchUser(0).then((user) => console.log('  Invalid ID:', user));
-fetchUser(123).then((user) => console.log('  Valid user:', user));
+Promise.resolve(fetchUser(0)).then((user) => console.log('  Invalid ID:', user));
+Promise.resolve(fetchUser(123)).then((user) => console.log('  Valid user:', user));
 
 // Example 7: Middleware pattern
 type Middleware = (req: Request) => MaybePromise<Response>;
@@ -144,7 +146,7 @@ interface Response {
 }
 
 console.log('\n7. Middleware:');
-authMiddleware({ url: '/api/test', method: 'GET' }).then((res) => {
+Promise.resolve(authMiddleware({ url: '/api/test', method: 'GET' })).then((res) => {
   console.log('  Auth result:', res.status);
 });
 
@@ -170,11 +172,11 @@ function saveToDatabase(data: Record<string, unknown>): Promise<{ success: boole
 }
 
 console.log('\n8. Form handler:');
-formHandler({ name: 'John', email: 'john@example.com' }).then((result) => {
+Promise.resolve(formHandler({ name: 'John', email: 'john@example.com' })).then((result) => {
   console.log('  Form result:', result);
 });
 
-formHandler({}).then((result) => {
+Promise.resolve(formHandler({})).then((result) => {
   console.log('  Form result:', result);
 });
 
@@ -204,8 +206,8 @@ const expensiveOperation = async (n: number): Promise<number> => {
 const cachedOperation = withCache(expensiveOperation);
 
 console.log('\n9. Cache decorator:');
-cachedOperation(5).then((result) => console.log('  First call:', result));
-cachedOperation(5).then((result) => console.log('  Cached call:', result));
+Promise.resolve(cachedOperation(5)).then((result) => console.log('  First call:', result));
+Promise.resolve(cachedOperation(5)).then((result) => console.log('  Cached call:', result));
 
 // Example 10: Generic maybe promise
 async function handleMaybePromise<T>(

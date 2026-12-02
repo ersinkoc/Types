@@ -124,7 +124,6 @@ const registerData: RegisterForm = {
   username: 'johndoe',
   email: 'john@example.com',
   password: 'secret123',
-  confirmPassword: 'secret123',
 };
 
 console.log('\n5. Form Data:');

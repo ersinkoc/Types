@@ -137,7 +137,7 @@ eventBus.emit('user:register', {
   timestamp: Date.now(),
 });
 
-console.log('    (Second registration won't trigger the once handler)');
+console.log("    (Second registration won't trigger the once handler)");
 
 // Example 7: Unsubscribe
 console.log('\n5. Unsubscribing:');
@@ -202,7 +202,11 @@ eventBus.emit('notification', {
 class Plugin {
   private unsubscribe?: Unsubscribe;
 
-  constructor(private eventBus: TypedEventEmitter<AppEvents>) {}
+  private eventBus: TypedEventEmitter<AppEvents>;
+
+  constructor(eventBus: TypedEventEmitter<AppEvents>) {
+    this.eventBus = eventBus;
+  }
 
   init(): void {
     this.unsubscribe = this.eventBus.on('user:login', (payload) => {

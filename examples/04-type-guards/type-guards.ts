@@ -97,15 +97,15 @@ console.log('  err:', isErr(err) ? '✓ Is Err' : '✗ Not Err');
 
 // Example 6: Type narrowing in functions
 function processResult(value: unknown): string {
+  if (!isResult(value)) {
+    return 'Unknown type';
+  }
+
   if (isOk(value)) {
-    return `Success: ${value.value}`;
+    return `Success: ${String(value.value)}`;
   }
 
-  if (isErr(value)) {
-    return `Error: ${value.error}`;
-  }
-
-  return 'Unknown type';
+  return `Error: ${String(value.error)}`;
 }
 
 console.log('\nFunction with type narrowing:');

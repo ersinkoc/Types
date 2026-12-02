@@ -210,7 +210,7 @@ function isNonEmptyArray<T>(arr: T[]): arr is NonEmptyArray<T> {
   return arr.length > 0;
 }
 
-const testArrays = [
+const testArrays: unknown[][] = [
   [1],
   [],
   ['a', 'b'],

@@ -159,6 +159,8 @@ function updateProduct(
     details: {
       ...product.details,
       ...updates.details,
+      // DeepPartial<string[]> allows holes; keep only the strings
+      tags: updates.details?.tags?.filter((tag) => tag !== undefined) ?? product.details.tags,
       metadata: {
         ...product.details.metadata,
         ...updates.details?.metadata,

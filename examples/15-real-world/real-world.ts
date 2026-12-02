@@ -5,13 +5,17 @@
  * in a real-world application scenario.
  */
 
-import type { Plugin, Kernel, EventMap, EventHandler, TypedEventEmitter } from '../../src/plugin.js';
-import type { Result, Ok, Err } from '../../src/result.js';
-import { Ok as OkResult, Err as ErrResult, isOk, isErr } from '../../src/result.js';
-import { OxogError, ValidationError, PluginError, ErrorCodes } from '../../src/errors.js';
-import { isPlugin, isValidationError } from '../../src/guards.js';
-import type { Branded, DeepPartial, MaybePromise } from '../../src/utils.js';
-import type { Unsubscribe } from '../../src/utils.js';
+import type {
+  Plugin,
+  Kernel,
+  EventMap,
+  EventHandler,
+  TypedEventEmitter,
+  Result,
+  Branded,
+  Unsubscribe,
+} from '@oxog/types';
+import { Ok as OkResult, Err as ErrResult, isOk, isErr, isPlugin, ValidationError } from '@oxog/types';
 
 // Define branded types for type safety
 type UserId = Branded<string, 'UserId'>;
@@ -137,7 +141,11 @@ class LoggerPlugin implements Plugin {
   readonly name = 'logger';
   readonly version = '1.0.0';
 
-  constructor(private eventBus: AppEventBus) {}
+  private eventBus: AppEventBus;
+
+  constructor(eventBus: AppEventBus) {
+    this.eventBus = eventBus;
+  }
 
   install(kernel: Kernel): void {
     console.log('  Logger plugin installed');
@@ -174,7 +182,11 @@ class NotificationPlugin implements Plugin {
   readonly version = '1.0.0';
   private subscriptions: Unsubscribe[] = [];
 
-  constructor(private eventBus: AppEventBus) {}
+  private eventBus: AppEventBus;
+
+  constructor(eventBus: AppEventBus) {
+    this.eventBus = eventBus;
+  }
 
   install(kernel: Kernel): void {
     console.log('  Notification plugin installed');
@@ -184,7 +196,7 @@ class NotificationPlugin implements Plugin {
     });
 
     const unsubscribe2 = this.eventBus.on('order:fulfilled', (payload) => {
-      this.sendNotification('Your order has been fulfilled!', 'user_123'); // In real app, get from order
+      this.sendNotification('Your order has been fulfilled!', 'user_123' as UserId); // In real app, get from order
     });
 
     this.subscriptions.push(unsubscribe, unsubscribe2);
@@ -209,7 +221,11 @@ class AnalyticsPlugin implements Plugin {
   readonly name = 'analytics';
   readonly version = '1.0.0';
 
-  constructor(private eventBus: AppEventBus) {}
+  private eventBus: AppEventBus;
+
+  constructor(eventBus: AppEventBus) {
+    this.eventBus = eventBus;
+  }
 
   install(kernel: Kernel): void {
     console.log('  Analytics plugin installed');
@@ -240,11 +256,15 @@ class AppKernel implements Kernel {
   private plugins = new Map<string, Plugin>();
   private context = {};
 
-  constructor(private eventBus: AppEventBus) {}
+  private eventBus: AppEventBus;
+
+  constructor(eventBus: AppEventBus) {
+    this.eventBus = eventBus;
+  }
 
   use(plugin: Plugin): this {
     if (!isPlugin(plugin)) {
-      throw new ValidationError('Invalid plugin structure', { plugin: plugin?.name });
+      throw new ValidationError('Invalid plugin structure', { plugin: (plugin as Partial<Plugin> | null)?.name });
     }
 
     this.plugins.set(plugin.name, plugin);
@@ -353,7 +373,6 @@ class Application {
           orderId: order.id,
           userId: order.userId,
           amount: order.amount,
-          timestamp: Date.now(),
         });
 
         // Simulate fulfillment

@@ -15,6 +15,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 
 - Every README example is compiled and run by `tests/readme/readme-examples.test.ts`, with a drift guard that fails when a README code block changes without the test.
+- `examples/` is type-checked by `npm run typecheck` (new `tsconfig.examples.json`: strict, `verbatimModuleSyntax`, `@oxog/types` mapped to the source), and `tests/examples/examples.test.ts` runs every example against the source and checks that each one uses only syntax Node's type stripping accepts, so the examples can no longer rot.
+
+### Fixed
+
+- `examples/02-result-type` imported the `Result` type as a value, which fails at load under Node's type stripping (no runtime export named `Result`); its "complex chaining" step threw out of `map()` (which does not catch) instead of failing the chain, so the example crashed. It now uses `import type` and `flatMap()` returning `Err`.
+- `examples/09-maybe-promise` called `.then()` directly on `MaybePromise` values, which crashes when the value is synchronous (`TypeError: getData(...).then is not a function`). It now normalizes with `Promise.resolve(...)`, as a `MaybePromise` consumer must.
+- The other examples compiled with errors under strict type checking or did not parse; each now type-checks and runs: `05` (object literal with `as` keys, an undefined `Optional` type), `11` (`'\1b'` octal escape instead of `'\x1b'`), `14` (unescaped apostrophe in a string), `15` (imports of names its modules do not export, an event payload with an undeclared field), and smaller strictness errors in `04`, `06`, `07`, `12` and `13`. `14` and `15` no longer use constructor parameter properties, which Node's type stripping rejects.
 
 ## [1.3.0] - 2026-12-02
 

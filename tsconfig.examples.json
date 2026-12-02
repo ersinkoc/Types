@@ -1,0 +1,15 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "noEmit": true,
+    // Node type stripping needs type-only imports to be marked `import type`.
+    "verbatimModuleSyntax": true,
+    "types": ["node"],
+    // The examples import the package by name; resolve it to the source.
+    "paths": {
+      "@oxog/types": ["./src/index.ts"]
+    }
+  },
+  "include": ["examples/**/*"],
+  "exclude": ["node_modules", "dist"]
+}

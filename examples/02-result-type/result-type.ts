@@ -4,7 +4,8 @@
  * This example demonstrates how to use the Result type for functional error handling.
  */
 
-import { Result, Ok, Err, isOk, isErr } from '@oxog/types';
+import { Ok, Err, isOk, isErr } from '@oxog/types';
+import type { Result } from '@oxog/types';
 
 // Example 1: Basic Result usage
 function divide(a: number, b: number): Result<number, string> {
@@ -96,14 +97,10 @@ processUserId(9999);
 function complexCalculation(input: string): Result<number, string> {
   return Ok(input)
     .map((s) => s.trim())
-    .map((s) => {
-      if (s.length === 0) {
-        throw new Error('Empty string');
-      }
-      return s;
-    })
+    // map() does not catch exceptions: return an Err from flatMap() to fail the chain
+    .flatMap((s): Result<string, string> => (s.length === 0 ? Err('Empty string') : Ok(s)))
     .map((s) => s.length)
-    .mapErr(() => 'Input processing failed');
+    .mapErr((error) => `Input processing failed: ${error}`);
 }
 
 const calc1 = complexCalculation('hello');

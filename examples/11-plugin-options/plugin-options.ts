@@ -58,7 +58,7 @@ const coloredLogger: PluginLogger = {
     console.log('\x1b[33m%s\x1b[0m', '[WARN]', message, ...args);
   },
   error: (message, ...args) => {
-    console.log('\1b[31m%s\x1b[0m', '[ERROR]', message, ...args);
+    console.log('\x1b[31m%s\x1b[0m', '[ERROR]', message, ...args);
   },
 };
 

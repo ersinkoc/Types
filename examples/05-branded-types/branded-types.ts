@@ -117,8 +117,13 @@ function emitEvent<K extends keyof EventMap>(
   console.log(`Event: ${event}`, payload);
 }
 
-emitEvent('user:login' as EventName, { userId: user.id });
-emitEvent('order:created' as EventName, { orderId: order.id });
+// Brand a known event name (EventName narrowed to that event)
+function eventName<K extends keyof EventMap>(name: K): EventName & Brand<K, 'EventName'> {
+  return name as EventName & Brand<K, 'EventName'>;
+}
+
+emitEvent(eventName('user:login'), { userId: user.id });
+emitEvent(eventName('order:created'), { orderId: order.id });
 
 // Example 7: Configuration keys
 type ConfigKey = Brand<string, 'ConfigKey'>;
@@ -127,15 +132,19 @@ interface Config {
   [key: ConfigKey]: string | number | boolean;
 }
 
+const DATABASE_URL = 'database.url' as ConfigKey;
+const DATABASE_PORT = 'database.port' as ConfigKey;
+const CACHE_ENABLED = 'cache.enabled' as ConfigKey;
+
 const config: Config = {
-  'database.url' as ConfigKey: 'postgres://localhost',
-  'database.port' as ConfigKey: 5432,
-  'cache.enabled' as ConfigKey: true,
+  [DATABASE_URL]: 'postgres://localhost',
+  [DATABASE_PORT]: 5432,
+  [CACHE_ENABLED]: true,
 };
 
 console.log('\nConfiguration:');
-console.log('  database.url:', config['database.url' as ConfigKey]);
-console.log('  database.port:', config['database.port' as ConfigKey]);
+console.log('  database.url:', config[DATABASE_URL]);
+console.log('  database.port:', config[DATABASE_PORT]);
 
 // Example 8: Currency codes
 type CurrencyCode = Brand<string, 'CurrencyCode'>;
@@ -180,11 +189,11 @@ const request: Request = {
 console.log('\nRequest status:', request);
 
 // Example 10: Combining with other utilities
-type UserIdOptional = Brand<Optional<string>, 'UserId'>;
+type UserIdOptional = UserId | undefined;
 type UserIdArray = Brand<UserId[], 'UserIdArray'>;
 
 const optionalId: UserIdOptional = undefined;
-const idArray: UserIdArray = ['user_1' as UserId, 'user_2' as UserId];
+const idArray = ['user_1' as UserId, 'user_2' as UserId] as UserIdArray;
 
 console.log('\nCombined with utilities:');
 console.log('  optionalId:', optionalId);
