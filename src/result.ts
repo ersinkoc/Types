@@ -9,6 +9,15 @@
  * @internal
  */
 function safeStringify(value: unknown): string {
+  try {
+    return describe(value);
+  } catch {
+    // String() itself throws for null-prototype objects and hostile toString/toPrimitive.
+    return Object.prototype.toString.call(value);
+  }
+}
+
+function describe(value: unknown): string {
   if (value instanceof Error) {
     return value.message;
   }
@@ -29,21 +38,26 @@ function safeStringify(value: unknown): string {
     // Objects on the path from the root to the value being written: only a
     // reference back to one of them is a cycle (a shared sibling is not).
     const ancestors: unknown[] = [];
-    return JSON.stringify(value, function (this: unknown, _key: string, val: unknown): unknown {
-      if (typeof val === 'bigint') {
-        return val.toString();
-      }
-      if (typeof val === 'object' && val !== null) {
-        while (ancestors.length > 0 && ancestors[ancestors.length - 1] !== this) {
-          ancestors.pop();
+    const json: string | undefined = JSON.stringify(
+      value,
+      function (this: unknown, _key: string, val: unknown): unknown {
+        if (typeof val === 'bigint') {
+          return val.toString();
         }
-        if (ancestors.includes(val)) {
-          return '[Circular]';
+        if (typeof val === 'object' && val !== null) {
+          while (ancestors.length > 0 && ancestors[ancestors.length - 1] !== this) {
+            ancestors.pop();
+          }
+          if (ancestors.includes(val)) {
+            return '[Circular]';
+          }
+          ancestors.push(val);
         }
-        ancestors.push(val);
+        return val;
       }
-      return val;
-    });
+    );
+    // undefined when the value (or its toJSON) is not serializable
+    return json ?? String(value);
   } catch {
     return String(value);
   }

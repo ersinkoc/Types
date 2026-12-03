@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- `isResult` returned `true` for any plain `{ ok: true, value }` or `{ ok: false, error }` record (for example a deserialized API response), narrowing it to `Result` although it has none of the `Result` methods, so the next `.map()`/`.match()`/`.unwrap()` threw `TypeError: ... is not a function`. It now also requires the `Result` methods; results from another copy of the package still pass.
+- `isPlugin` accepted plugins whose optional members had the wrong type (`dependencies: 'logger'`, `dependencies: [1]`, `onInit: true`), so a kernel trusting the guard iterated a string's characters or called a non-function. When present, `dependencies` must now be an array of strings and `onInit`/`onDestroy`/`onError` must be functions.
+- `ResultUtils.tryCatch`/`fromPromise` threw a `TypeError` instead of returning `Err` (and `Err#unwrap` threw that `TypeError` instead of its own error) when the failure value could be neither JSON-serialized nor converted with `String()`, such as a null-prototype object with a throwing getter. A thrown object whose `toJSON()` returns `undefined` produced an empty message. Both now fall back to a description such as `[object Object]`, and the value is still kept as `cause`.
+
 ## [1.3.1] - 2026-12-02
 
 ### Documentation

@@ -1,8 +1,8 @@
 import { describe, it, expect, vi } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { OxogError, ValidationError, PluginError, ErrorCodes } from '../../src/errors.js';
-import { Err, ResultUtils } from '../../src/result.js';
-import { isPlugin } from '../../src/guards.js';
+import { Ok, Err, ResultUtils } from '../../src/result.js';
+import { isPlugin, isResult } from '../../src/guards.js';
 import { OXOG_VERSION } from '../../src/constants.js';
 import type { EventHandler, TypedEventEmitter } from '../../src/events.js';
 import type { Plugin } from '../../src/plugin.js';
@@ -128,5 +128,74 @@ describe('ResultUtils with non-Error throws', () => {
       throw Object.create(null);
     });
     expect(result.ok).toBe(false);
+  });
+});
+
+describe('isResult on plain records', () => {
+  it('rejects { ok, value } / { ok, error } objects without Result methods (was: true, then .map threw)', () => {
+    expect(isResult({ ok: true, value: 1 })).toBe(false);
+    expect(isResult({ ok: false, error: 'e' })).toBe(false);
+    expect(isResult({ ok: true, value: 1, map: () => 0 })).toBe(false);
+    expect(isResult(Ok(undefined))).toBe(true);
+    expect(isResult(Err(undefined))).toBe(true);
+  });
+});
+
+describe('isPlugin optional members', () => {
+  const base = { name: 'p', version: '1.0.0', install: () => {} };
+
+  it('accepts well-typed or absent optional members', () => {
+    expect(
+      isPlugin({
+        ...base,
+        dependencies: ['a'],
+        onInit: () => {},
+        onDestroy: () => {},
+        onError: () => {},
+      })
+    ).toBe(true);
+    expect(isPlugin({ ...base, dependencies: undefined, onInit: undefined })).toBe(true);
+  });
+
+  it('rejects mistyped dependencies and hooks (was: true)', () => {
+    expect(isPlugin({ ...base, dependencies: 'logger' })).toBe(false);
+    expect(isPlugin({ ...base, dependencies: ['a', 1] })).toBe(false);
+    expect(isPlugin({ ...base, onInit: true })).toBe(false);
+    expect(isPlugin({ ...base, onError: {} })).toBe(false);
+  });
+});
+
+describe('Result messages for unserializable values', () => {
+  const hostile = (): object => {
+    const value = Object.create(null) as object;
+    Object.defineProperty(value, 'x', {
+      enumerable: true,
+      get() {
+        throw new Error('getter');
+      },
+    });
+    return value;
+  };
+
+  it('tryCatch returns Err when JSON and String() both throw (was: TypeError escaped)', () => {
+    const thrown = hostile();
+    const result = ResultUtils.tryCatch(() => {
+      // eslint-disable-next-line @typescript-eslint/only-throw-error -- the non-Error throw under test
+      throw thrown;
+    });
+    expect(result.ok).toBe(false);
+    if (!result.ok) {
+      expect(result.error.message).toBe('[object Object]');
+      expect(result.error.cause).toBe(thrown);
+    }
+    expect(() => Err(thrown).unwrap()).toThrow('[OxogTypes] Cannot unwrap Err: [object Object]');
+  });
+
+  it('never produces an empty message when toJSON returns undefined (was: "")', () => {
+    const result = ResultUtils.tryCatch(() => {
+      // eslint-disable-next-line @typescript-eslint/only-throw-error -- the non-Error throw under test
+      throw { toJSON: () => undefined };
+    });
+    expect(!result.ok && result.error.message).toBe('[object Object]');
   });
 });

@@ -22,13 +22,28 @@ import { OxogError, ValidationError, PluginError } from './errors.js';
  * ```
  */
 export function isPlugin<TContext = unknown>(value: unknown): value is Plugin<TContext> {
-  return (
-    value !== null &&
-    typeof value === 'object' &&
-    typeof (value as Plugin).name === 'string' &&
-    typeof (value as Plugin).version === 'string' &&
-    typeof (value as Plugin).install === 'function'
-  );
+  if (
+    value === null ||
+    typeof value !== 'object' ||
+    typeof (value as Plugin).name !== 'string' ||
+    typeof (value as Plugin).version !== 'string' ||
+    typeof (value as Plugin).install !== 'function'
+  ) {
+    return false;
+  }
+  // Optional members, when present, must have their declared types.
+  const { dependencies } = value as Plugin;
+  if (
+    dependencies !== undefined &&
+    !(Array.isArray(dependencies) && dependencies.every((dep) => typeof dep === 'string'))
+  ) {
+    return false;
+  }
+  const hooks = ['onInit', 'onDestroy', 'onError'] as const;
+  return hooks.every((hook) => {
+    const fn = (value as Record<string, unknown>)[hook];
+    return fn === undefined || typeof fn === 'function';
+  });
 }
 
 /**
@@ -137,12 +152,26 @@ export function isPluginError(value: unknown): value is PluginError {
  * }
  * ```
  */
+const RESULT_METHODS = [
+  'map',
+  'flatMap',
+  'mapErr',
+  'match',
+  'unwrap',
+  'unwrapOr',
+  'unwrapOrElse',
+] as const;
+
 export function isResult<T, E>(value: unknown): value is Result<T, E> {
   return (
     value !== null &&
     typeof value === 'object' &&
     typeof (value as Result<T, E>).ok === 'boolean' &&
-    ('value' in value || 'error' in value)
+    ('value' in value || 'error' in value) &&
+    // A plain `{ ok, value }` record lacks the methods the narrowed type promises.
+    RESULT_METHODS.every(
+      (method) => typeof (value as Record<string, unknown>)[method] === 'function'
+    )
   );
 }
 
