@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Documentation
+
+- README: new "ESM and CommonJS" section. When one process loads both builds (an ESM app imports `@oxog/types` and a CommonJS dependency requires it), `OxogError`, `ValidationError` and `PluginError` exist twice, so `instanceof` and `isOxogError`/`isValidationError`/`isPluginError` fail for errors from the other build, while `isResult`, `isOk`, `isErr`, `isPlugin` and `isKernel` still work. The section says how to avoid it: load one format, or compare `error.code`/`error.name`.
+
 ## [1.3.2] - 2026-12-04
 
 ### Fixed

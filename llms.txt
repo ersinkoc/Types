@@ -233,7 +233,7 @@ TECHNICAL DETAILS
 - Zero runtime dependencies
 - TypeScript strict mode
 - ES2022 target
-- ESM + CJS builds
+- ESM + CJS builds. Loading both in one process (import + require) gives two copies of OxogError/ValidationError/PluginError: instanceof and isOxogError/isValidationError/isPluginError fail across builds; isResult/isOk/isErr/isPlugin/isKernel are shape checks and work; compare error.code/error.name instead. Load one format consistently.
 - 100% test coverage (257 tests)
 - Bundle size: ~1.2KB gzipped (ESM build)
 - Universal (Node.js + Browser)

@@ -302,6 +302,16 @@ They are not published to npm and the package has no `example:*` scripts; read t
 - Tree-shaking enabled
 - < 3KB gzipped
 
+### ESM and CommonJS
+
+`import` loads `dist/index.js` and `require` loads `dist/index.cjs`. If one process loads both, for example your ESM app imports `@oxog/types` and a CommonJS dependency requires it, each build has its own copy of `OxogError`, `ValidationError` and `PluginError`:
+
+- An error created by one build fails `instanceof` against the other build's classes. `isOxogError`, `isValidationError` and `isPluginError` use `instanceof`, so they return `false` for it too.
+- `isResult`, `isOk`, `isErr`, `isPlugin` and `isKernel` check the shape of the value, so they accept values from either build.
+- `OXOG_PLUGIN` and `OXOG_KERNEL` come from `Symbol.for`, so both builds return the same symbols. `ErrorCodes` values are strings and compare equal across builds.
+
+Load the package in one format throughout the app. If you can't, use the shape-checking guards above, and recognize errors by `error.code` (compare with `ErrorCodes`) or `error.name` instead of `instanceof` or `isOxogError`. The subpaths (`@oxog/types/errors` and so on) load the same file as `@oxog/types`, so mixing them within one format is fine.
+
 ### Testing
 
 - 100% code coverage
