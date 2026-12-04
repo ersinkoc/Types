@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.3.2] - 2026-12-04
+
 ### Fixed
 
 - `isResult` returned `true` for any plain `{ ok: true, value }` or `{ ok: false, error }` record (for example a deserialized API response), narrowing it to `Result` although it has none of the `Result` methods, so the next `.map()`/`.match()`/`.unwrap()` threw `TypeError: ... is not a function`. It now also requires the `Result` methods; results from another copy of the package still pass.
