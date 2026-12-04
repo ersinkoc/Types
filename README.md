@@ -306,11 +306,12 @@ They are not published to npm and the package has no `example:*` scripts; read t
 
 `import` loads `dist/index.js` and `require` loads `dist/index.cjs`. If one process loads both, for example your ESM app imports `@oxog/types` and a CommonJS dependency requires it, each build has its own copy of `OxogError`, `ValidationError` and `PluginError`:
 
-- An error created by one build fails `instanceof` against the other build's classes. `isOxogError`, `isValidationError` and `isPluginError` use `instanceof`, so they return `false` for it too.
+- An error created by one build fails `instanceof` against the other build's classes.
+- `isOxogError`, `isValidationError` and `isPluginError` recognize errors from either build: each error class carries a `Symbol.for` brand that both builds share. Subclasses keep their relationships (`isOxogError` accepts a `ValidationError` from the other build, `isValidationError` rejects a `PluginError`).
 - `isResult`, `isOk`, `isErr`, `isPlugin` and `isKernel` check the shape of the value, so they accept values from either build.
 - `OXOG_PLUGIN` and `OXOG_KERNEL` come from `Symbol.for`, so both builds return the same symbols. `ErrorCodes` values are strings and compare equal across builds.
 
-Load the package in one format throughout the app. If you can't, use the shape-checking guards above, and recognize errors by `error.code` (compare with `ErrorCodes`) or `error.name` instead of `instanceof` or `isOxogError`. The subpaths (`@oxog/types/errors` and so on) load the same file as `@oxog/types`, so mixing them within one format is fine.
+Load the package in one format throughout the app if you can. If you can't, use the type guards instead of `instanceof` (or compare `error.code` with `ErrorCodes`). The subpaths (`@oxog/types/errors` and so on) load the same file as `@oxog/types`, so mixing them within one format is fine.
 
 ### Testing
 

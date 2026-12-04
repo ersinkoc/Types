@@ -3,6 +3,8 @@
  * @author Ersin Koç
  */
 
+import { brand, OXOG_ERROR_BRAND, PLUGIN_ERROR_BRAND, VALIDATION_ERROR_BRAND } from './brand.js';
+
 /**
  * Standard error codes for @oxog ecosystem.
  *
@@ -44,6 +46,10 @@ export enum ErrorCodes {
  * ```
  */
 export class OxogError extends Error {
+  static {
+    brand(this.prototype, OXOG_ERROR_BRAND);
+  }
+
   /** Error name */
   public override readonly name: string;
 
@@ -83,6 +89,10 @@ export class OxogError extends Error {
  * ```
  */
 export class ValidationError extends OxogError {
+  static {
+    brand(this.prototype, VALIDATION_ERROR_BRAND);
+  }
+
   /** Error name */
   public override readonly name: string;
 
@@ -121,6 +131,10 @@ export class ValidationError extends OxogError {
  * ```
  */
 export class PluginError extends OxogError {
+  static {
+    brand(this.prototype, PLUGIN_ERROR_BRAND);
+  }
+
   /** Error name */
   public override readonly name: string;
 

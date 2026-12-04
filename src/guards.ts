@@ -6,6 +6,7 @@
 import type { Plugin, Kernel } from './plugin.js';
 import type { Result, Ok, Err } from './result.js';
 import { OxogError, ValidationError, PluginError } from './errors.js';
+import { hasBrand, OXOG_ERROR_BRAND, PLUGIN_ERROR_BRAND, VALIDATION_ERROR_BRAND } from './brand.js';
 
 /**
  * Type guard for Plugin.
@@ -87,6 +88,8 @@ export function isKernel<T>(value: unknown): value is Kernel<T> {
  * Type guard for OxogError.
  *
  * Checks if a value is an OxogError instance.
+ * Also recognizes errors created by another copy of `@oxog/types` (e.g. the
+ * CommonJS build when you use the ESM build), where `instanceof` fails.
  *
  * @example
  * ```typescript
@@ -97,13 +100,15 @@ export function isKernel<T>(value: unknown): value is Kernel<T> {
  * ```
  */
 export function isOxogError(value: unknown): value is OxogError {
-  return value instanceof OxogError;
+  return value instanceof OxogError || hasBrand(value, OXOG_ERROR_BRAND);
 }
 
 /**
  * Type guard for ValidationError.
  *
  * Checks if a value is a ValidationError instance.
+ * Also recognizes errors created by another copy of `@oxog/types` (e.g. the
+ * CommonJS build when you use the ESM build), where `instanceof` fails.
  *
  * @example
  * ```typescript
@@ -114,13 +119,15 @@ export function isOxogError(value: unknown): value is OxogError {
  * ```
  */
 export function isValidationError(value: unknown): value is ValidationError {
-  return value instanceof ValidationError;
+  return value instanceof ValidationError || hasBrand(value, VALIDATION_ERROR_BRAND);
 }
 
 /**
  * Type guard for PluginError.
  *
  * Checks if a value is a PluginError instance.
+ * Also recognizes errors created by another copy of `@oxog/types` (e.g. the
+ * CommonJS build when you use the ESM build), where `instanceof` fails.
  *
  * @example
  * ```typescript
@@ -131,7 +138,7 @@ export function isValidationError(value: unknown): value is ValidationError {
  * ```
  */
 export function isPluginError(value: unknown): value is PluginError {
-  return value instanceof PluginError;
+  return value instanceof PluginError || hasBrand(value, PLUGIN_ERROR_BRAND);
 }
 
 /**

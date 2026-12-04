@@ -7,9 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- `isOxogError`, `isValidationError` and `isPluginError` returned `false` for errors created by the other build of the package (an ESM app imports `@oxog/types` while a CommonJS dependency requires it, so each build has its own error classes), so code that caught such an error could not recognize it. The error classes now carry a non-enumerable `Symbol.for` brand that both builds share, and the guards accept it; `isOxogError` still accepts every subclass and `isValidationError`/`isPluginError` still reject the other subclass. `instanceof` is unchanged and still compares class identity.
+
 ### Documentation
 
-- README: new "ESM and CommonJS" section. When one process loads both builds (an ESM app imports `@oxog/types` and a CommonJS dependency requires it), `OxogError`, `ValidationError` and `PluginError` exist twice, so `instanceof` and `isOxogError`/`isValidationError`/`isPluginError` fail for errors from the other build, while `isResult`, `isOk`, `isErr`, `isPlugin` and `isKernel` still work. The section says how to avoid it: load one format, or compare `error.code`/`error.name`.
+- README: new "ESM and CommonJS" section. When one process loads both builds (an ESM app imports `@oxog/types` and a CommonJS dependency requires it), `OxogError`, `ValidationError` and `PluginError` exist twice, so `instanceof` fails for errors from the other build, while the type guards (`isOxogError`, `isResult`, `isPlugin` and the others) work with either build. The section says how to avoid it: load one format, or use the type guards instead of `instanceof`.
 
 ## [1.3.2] - 2026-12-04
 

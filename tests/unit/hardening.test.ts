@@ -2,10 +2,17 @@ import { describe, it, expect, vi } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { OxogError, ValidationError, PluginError, ErrorCodes } from '../../src/errors.js';
 import { Ok, Err, ResultUtils } from '../../src/result.js';
-import { isPlugin, isResult } from '../../src/guards.js';
+import {
+  isOxogError,
+  isPluginError,
+  isPlugin,
+  isResult,
+  isValidationError,
+} from '../../src/guards.js';
 import { OXOG_VERSION } from '../../src/constants.js';
 import type { EventHandler, TypedEventEmitter } from '../../src/events.js';
 import type { Plugin } from '../../src/plugin.js';
+import type * as Types from '../../src/index.js';
 
 describe('error cause', () => {
   it('passes the cause through every error class', () => {
@@ -197,5 +204,66 @@ describe('Result messages for unserializable values', () => {
       throw { toJSON: () => undefined };
     });
     expect(!result.ok && result.error.message).toBe('[object Object]');
+  });
+});
+
+describe('error guards across copies of the package', () => {
+  // The ESM and CommonJS builds loaded in one process each define their own error
+  // classes; a fresh module registry gives the same situation with the source.
+  async function loadOtherCopy(): Promise<typeof Types> {
+    vi.resetModules();
+    const other = await import('../../src/index.js');
+    expect(other.OxogError).not.toBe(OxogError);
+    return other;
+  }
+
+  it('recognizes errors created by the other copy', async () => {
+    const other = await loadOtherCopy();
+    const validation = new other.ValidationError('bad', { field: 'x' });
+    const plugin = new other.PluginError('failed', 'p');
+    const base = new other.OxogError('boom', ErrorCodes.UNKNOWN);
+
+    // instanceof still compares class identity
+    expect(validation instanceof ValidationError).toBe(false);
+
+    expect(isOxogError(validation)).toBe(true);
+    expect(isOxogError(plugin)).toBe(true);
+    expect(isOxogError(base)).toBe(true);
+    expect(isValidationError(validation)).toBe(true);
+    expect(isPluginError(plugin)).toBe(true);
+    expect(other.isOxogError(new ValidationError('x'))).toBe(true);
+    expect(other.isValidationError(new ValidationError('x'))).toBe(true);
+    expect(other.isPluginError(new PluginError('x', 'p'))).toBe(true);
+  });
+
+  it('keeps the class relationships and rejects everything else', async () => {
+    const other = await loadOtherCopy();
+    expect(isValidationError(new other.PluginError('x', 'p'))).toBe(false);
+    expect(isPluginError(new other.ValidationError('x'))).toBe(false);
+    expect(isValidationError(new other.OxogError('x', 'C'))).toBe(false);
+    expect(isPluginError(new other.OxogError('x', 'C'))).toBe(false);
+    for (const value of [
+      new Error('x'),
+      { code: 'C', name: 'OxogError' },
+      null,
+      undefined,
+      'OxogError',
+      1,
+    ]) {
+      expect(isOxogError(value)).toBe(false);
+      expect(isValidationError(value)).toBe(false);
+      expect(isPluginError(value)).toBe(false);
+    }
+  });
+
+  it('adds no enumerable or serialized properties to errors', () => {
+    const error = new ValidationError('bad', { field: 'x' });
+    expect(Object.keys(error).sort()).toEqual(['code', 'context', 'name']);
+    expect(Object.getOwnPropertySymbols(error)).toEqual([]);
+    expect(JSON.parse(JSON.stringify(error))).toEqual({
+      name: 'ValidationError',
+      code: 'VALIDATION_ERROR',
+      context: { field: 'x' },
+    });
   });
 });
