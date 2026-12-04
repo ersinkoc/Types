@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.3.3] - 2026-12-04
+
 ### Fixed
 
 - `isOxogError`, `isValidationError` and `isPluginError` returned `false` for errors created by the other build of the package (an ESM app imports `@oxog/types` while a CommonJS dependency requires it, so each build has its own error classes), so code that caught such an error could not recognize it. The error classes now carry a non-enumerable `Symbol.for` brand that both builds share, and the guards accept it; `isOxogError` still accepts every subclass and `isValidationError`/`isPluginError` still reject the other subclass. `instanceof` is unchanged and still compares class identity.
